@@ -47,6 +47,18 @@ namespace LaFosa
                 }
                 Text("Reserva materiales para equipo y obras antes de vender. Pico: E frente a una veta bajo el agua.", 204, 640, 280, 75, 15, Muted);
             }
+            else if (shop == ShopKind.Construction)
+            {
+                Text("ASTILLERO Y SERVICIOS", 204, 275, 280, 55, 21, Mint);
+                Text("Obras: " + session.InfrastructureLevel + "/5\nMuelle → redes → base → descensor.\nCompras con dinero y materiales.", 204, 350, 280, 125, 19, Color.white);
+                Text("RECUPERACIÓN GRATUITA", 204, 490, 280, 30, 17, Mint);
+                Text("Trae tu lancha al muelle. Conserva la bodega y suelta el amarre.", 204, 530, 280, 55, 15, Muted);
+                string reason = session.BoatRecoveryRequirement();
+                GUI.enabled = reason.Length == 0;
+                if (Button("RECUPERAR LANCHA", 204, 595, 282, 44)) session.RecoverBoat();
+                GUI.enabled = true;
+                Text(reason.Length > 0 ? reason : session.BoatRecoveryFeedback, 204, 652, 280, 65, 14, Muted);
+            }
             else
             {
                 Text(shop == ShopKind.Construction ? "CRECE TU CALETA" : "PREPARA EL DESCENSO", 204, 275, 280, 50, 21, Mint);
@@ -57,7 +69,7 @@ namespace LaFosa
             if (tabs)
             {
                 if (Button(shop == ShopKind.Construction ? "EMBARCACIONES" : "ACCESORIOS", 550, 205, 410, 35)) { showCrafting = false; shopScroll = Vector2.zero; }
-                if (Button(shop == ShopKind.Construction ? "OBRAS DEL MUELLE" : "FABRICAR TRAJES", 980, 205, 435, 35)) { showCrafting = true; shopScroll = Vector2.zero; }
+                if (Button(shop == ShopKind.Construction ? "OBRAS DEL MUELLE" : "FABRICAR EQUIPO", 980, 205, 435, 35)) { showCrafting = true; shopScroll = Vector2.zero; }
             }
             if (tabs && showCrafting) { if (shop == ShopKind.Construction) DrawConstruction(); else DrawCrafting(); }
             else DrawOffers();
@@ -90,12 +102,12 @@ namespace LaFosa
                 var recipe = recipes[i]; float y = i * 150;
                 RectColor(0, y, 840, 140, new Color(.065f, .14f, .16f));
                 Text(recipe.title + " · $" + recipe.price, 16, y + 8, 600, 28, 20, Color.white);
-                Text(recipe.upgrade.unlockedDepth + " m · " + recipe.upgrade.unlockedOxygen + " u de aire", 16, y + 40, 600, 22, 15, Mint);
+                Text(recipe.craftsTool ? "5 · 60 m · recarga 2 s · clic derecho: mira de aumento" : recipe.upgrade.unlockedDepth + " m · " + recipe.upgrade.unlockedOxygen + " u de aire", 16, y + 40, 600, 22, 15, Mint);
                 Text(Materials(recipe.ingredients), 16, y + 69, 600, 26, 15, Gold);
                 string requirement = session.Economy.CraftRequirement(recipe);
                 Text(requirement.Length == 0 ? "Materiales y dinero preparados" : requirement, 16, y + 105, 600, 24, 14, Muted);
                 GUI.enabled = requirement.Length == 0;
-                if (Button(session.HasUpgrade(recipe.upgrade) ? "FABRICADO" : "FABRICAR", 645, y + 45, 180, 48)) session.Economy.Craft(recipe);
+                if (Button(session.Economy.HasCrafted(recipe) ? "FABRICADO" : "FABRICAR", 645, y + 45, 180, 48)) session.Economy.Craft(recipe);
                 GUI.enabled = true;
             }
             GUI.EndScrollView();

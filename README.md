@@ -14,6 +14,8 @@ En el astillero, **OBRAS DEL MUELLE** ofrece cinco mejoras en orden: ampliar mue
 
 La base desbloquea enlace gratuito ciudad/base. El descensor permite regresar a cotas ya exploradas con equipo y aire suficientes; no recarga recursos ni bloquea el descenso manual. Obras y producción se guardan; las partidas anteriores empiezan sin ciudad mejorada y conservan su equipo. [Precios, materiales, transporte y pruebas](Docs/CIUDAD_Y_MUELLE.md).
 
+El armario bajo el refugio de la base abre con **E** un **almacén de 36 espacios** y la preparación gratuita de aire/salud. Guarda pesca/minerales por unidad o pila, con carga independiente de la lancha. **REPONER AIRE Y SALUD** completa las reservas actuales; conserva equipo, dinero y recursos. **B/Esc** cierra. Almacén persistente y aislado en Develop. [Uso y pruebas pendientes](Docs/BASE_Y_SUMINISTROS.md) · [Vista estática de la estación](Docs/Ciudad/base-suministros.png).
+
 Vistas de editor, sin jugar: [ciudad](Docs/Ciudad/ciudad.png) · [muelle y base con todas las obras](Docs/Ciudad/muelle-base.png). Revisión humana del recorrido y balance pendiente.
 
 ## Jugar
@@ -39,11 +41,13 @@ La ruta principal para las entregas es `Builds/Windows/La Fosa.exe`. Compila con
 | Acelerar (consume más aire al bucear) | Shift izquierdo |
 | Interactuar / extraer minerales / recoger | E |
 | Atrapar con las manos / usar herramienta | Clic izquierdo |
-| Manos / tridente / arpón / red | 1 / 2 / 3 / 4 |
+| Manos / tridente / arpón / red / ballesta | 1 / 2 / 3 / 4 / 5 |
+| Mira de ballesta bajo el agua | Mantener clic derecho |
 | Abrir tienda / subir o bajar de vehículo | E |
 | Conducir lancha o moto | W/S avanzar-retroceder, A/D girar |
 | Amarrar / soltar la lancha junto a la boya de la fosa | G, desde el puesto de conducción |
-| Bodega de la lancha | B a bordo; B o Esc para cerrar |
+| Bodega y preparación de la lancha | B en el puesto de conducción; B o Esc para cerrar |
+| Almacén y preparación en la base | E frente al armario bajo el refugio; B o Esc para cerrar |
 | Linterna | F |
 | Inventario | Tab |
 | Pausa | Esc |
@@ -67,7 +71,7 @@ Empiezas con las manos: bajo el agua, apunta a un pez y haz clic. Alcance de 1,6
 
 Vende en Don Lucho y compra en La Veta el **pico submarino por $45**, sin exigir tridente. Apunta a una veta y pulsa **E**: entrega tres unidades si tienes espacio. Hay cobre cerca de 24 m, hierro cerca de 52 m y cristal abisal cerca de 88 m, además de cristal en el fondo. Las vetas agotadas se oscurecen y regeneran tras 180 segundos de reloj real; guardar/cargar no reinicia ese plazo.
 
-En Marea · Buceo, abre **FABRICAR TRAJES**. Dinero y minerales permiten crear tres mejoras permanentes, en orden:
+En Marea · Buceo, abre **FABRICAR EQUIPO**. Dinero y minerales permiten crear tres mejoras permanentes, en orden:
 
 | Equipo | Coste | Profundidad segura / reserva |
 |---|---|---|
@@ -76,6 +80,8 @@ En Marea · Buceo, abre **FABRICAR TRAJES**. Dinero y minerales permiten crear t
 | Traje abisal | $650 + 8 hierro + 16 cristal abisal | 650 m / 1400 u |
 
 La bombona suma su reserva adicional. Una fabricación fallida no consume dinero ni materiales; no se puede volver a pagar una mejora obtenida. [Reglas y configuración económica](Docs/ECONOMIA_CRAFTING.md).
+
+El taller también fabrica la **ballesta submarina** después de comprar el arpón: **$280 + 8 cobre + 10 hierro**. Tecla **5**, alcance **60 m**, recarga **2 s**, mantener **clic derecho** para la mira de aumento. Herramienta permanente, sin munición consumible; no amplía aire ni profundidad. Costes y utilidad pendientes de evaluación humana.
 
 **Toda la fosa tiene descenso libre.** Superar la profundidad segura multiplica el consumo de aire por 8, o por 12 al acelerar, además del coste de la franja de presión. No hay daño directo de presión mientras quede aire. Desde cámaras profundas busca el conducto central para ascender. La superficie recupera aire y salud; agotar salud o pulsar R devuelve al buzo a la playa conservando objetos. [Profundidades y consumo](Docs/DESCENSOS.md).
 
@@ -108,7 +114,9 @@ La tabla anterior muestra precios monetarios; los materiales y el local de cada 
 
 La lancha comprada aparece a la izquierda del muelle y la moto a la derecha. Acércate, mira la embarcación y pulsa **E**. Usa **W/S** para avanzar/retroceder, **A/D** para girar y el ratón para mirar. **E** te deja nadando a un costado; el vehículo queda donde lo abandonaste. **R** rescata al buzo y conserva la propiedad. La conducción usa colisiones y límites de costa; no incluye una simulación de oleaje o combustible.
 
-La boya naranja sobre la fosa señala el **amarre de la lancha**, a un lado del conducto central. Desde el puesto de conducción, acércate a menos de 8 m del punto de amarre y pulsa **G**. El HUD avisa cuándo está disponible. Si el acercamiento o giro están obstruidos, la lancha permanece donde está. Amarrada queda inmóvil; puedes desembarcar con E, bucear, volver a subir y soltar con G. Posición y amarre se conservan al guardar/cargar; una partida anterior carga las embarcaciones desamarradas. La moto no usa este amarre. La lancha incluye una **bodega de 24 espacios**: pulsa **B a bordo** para transferir pesca y minerales por unidad o pila completa; **B/Esc** cierra. El panel pausa la navegación y muestra los límites de ambas cargas. Si no cabe la cantidad, no mueve nada. Retira a la mochila antes de vender o fabricar. Carga persistente y aislada en Develop. [Bodega y pruebas pendientes](Docs/BODEGA_LANCHA.md). La recuperación de una lancha abandonada sigue pendiente.
+La boya naranja sobre la fosa señala el **amarre de la lancha**, a un lado del conducto central. Desde el puesto de conducción, acércate a menos de 8 m del punto de amarre y pulsa **G**. El HUD avisa cuándo está disponible. Si el acercamiento o giro están obstruidos, la lancha permanece donde está. Amarrada queda inmóvil; puedes desembarcar con E, bucear, volver a subir y soltar con G. Posición y amarre se conservan al guardar/cargar; una partida anterior carga las embarcaciones desamarradas. La moto no usa este amarre. La lancha incluye una **bodega de 24 espacios**: pulsa **B a bordo** para transferir pesca y minerales por unidad o pila completa; **B/Esc** cierra. El panel pausa la navegación y muestra los límites de ambas cargas. Si no cabe la cantidad, no mueve nada. Retira a la mochila antes de vender o fabricar. Carga persistente y aislada en Develop. [Bodega y pruebas pendientes](Docs/BODEGA_LANCHA.md). **Astillero → RECUPERAR LANCHA** devuelve gratis la embarcación comprada a su punto inicial, suelta el amarre y conserva toda la bodega. Si lleva pasajero o la llegada está ocupada, no la mueve. Guarda al terminar; si falla la escritura, avisa para reintentar antes de salir.
+
+Desde el puesto de conducción, **B → REPONER AIRE Y SALUD** prepara la inmersión sin coste ni consumibles. La lancha debe estar comprada, activa y sobre el agua; funciona amarrada o navegando, con la simulación pausada mientras está abierto el panel. Conserva equipo, bodega y amarre. **B/Esc** cierra; luego **E** desembarca. [Preparación y pruebas pendientes](Docs/BODEGA_LANCHA.md) · [Vista estática](Docs/Lancha/preparacion.png).
 
 ## Ampliar
 
@@ -118,7 +126,7 @@ La boya naranja sobre la fosa señala el **amarre de la lancha**, a un lado del 
 - `GameSession.Persistence`, `GameSession.SaveValidation` y `SaveStore`: guardado v2, lectura v1, validación y respaldo. No renombrar IDs sin migración. Las definiciones antiguas de puzles se conservan para validar partidas v1; no generan contenido jugable.
 - `DeepTrenchProfile`, `WorldBuilder.DeepTrench` y `WorldBuilder.Descents`: cavidad a 650 m, malla con colisión y señales sin bloqueo. `GameConfig.pressureBands` controla cinco umbrales de gasto; `pressureOxygenMultiplier` controla el sobrecoste fuera del equipo. El terreno superficial no representa techos o paredes de la cavidad.
 - `WorldBuilder.City`, `InfrastructureView`, `CityInteraction`, `GameSession.City` y `Economy.City`: comercios separados, obras, producción y viajes. `CityProgressionSetup` define materiales y precios.
-- `WorldBuilder.Shop` y `SurfaceVehicle`: tienda, embarcaciones, conducción y amarre. `GameSession.Cargo` y `DiveHUD.Cargo`: bodega de 24 espacios y transferencias atómicas con `Inventory.TryTransferTo`. Recuperación de lancha abandonada pendiente.
+- `WorldBuilder.Shop` y `SurfaceVehicle`: tienda, embarcaciones, conducción y amarre. `GameSession.Cargo` y `DiveHUD.Cargo`: bodega de 24 espacios y transferencias atómicas con `Inventory.TryTransferTo`. `GameSession.BoatRecovery` ofrece recuperación en astillero; `SurfaceVehicle` comprueba llegada y mueve la misma lancha.
 - `FishAgent` y `HarpoonGun`: fauna, comportamiento y captura. `ItemDefinition.salePrice` define el valor de cada especie.
 - `DiveHUD`: IMGUI con lienzo base 1600 × 900; aire en unidades, consumo actual y duración aproximada. Revisar formatos de pantalla mediante la ficha humana.
 

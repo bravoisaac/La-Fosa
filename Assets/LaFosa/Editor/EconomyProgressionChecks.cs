@@ -26,7 +26,8 @@ namespace LaFosa.Editor
             Check(session.GetComponentsInChildren<StoneCircuitPuzzle>().Length == 0 && session.GetComponentsInChildren<TreasureChest>().Length == 0,
                 "No se generan puzles ni cofres de progreso");
             Check(deposits.Length == 35 && deposits.Select(p => p.id).Distinct().Count() == deposits.Length, "35 depósitos con IDs estables únicos");
-            Check(config.recipes.Length == 3 && config.recipes.Select(r => r.upgrade).SequenceEqual(config.zones), "Tres recetas en orden de equipo");
+            var suits = config.recipes.Where(r => !r.craftsTool).ToArray();
+            Check(suits.Length == 3 && suits.Select(r => r.upgrade).SequenceEqual(config.zones), "Tres recetas en orden de equipo");
             foreach (var recipe in config.recipes)
                 Check(recipe.price > 0 && recipe.ingredients.Length > 0 && recipe.ingredients.All(i => i.item != null && i.amount > 0), "Receta con coste y materiales válidos");
             for (int tier = 0; tier < config.minerals.Length; tier++)
@@ -80,7 +81,7 @@ namespace LaFosa.Editor
             inventory.TryAdd(copper.mineral, 6); ore = inventory.Count(copper.mineral);
             Check(!session.Economy.Craft(config.recipes[1]) && inventory.Count(copper.mineral) == ore && session.Economy.Money == money,
                 "Receta con varios minerales no consume el primero cuando falta el segundo");
-            for (int i = 1; i < config.recipes.Length; i++)
+            for (int i = 1; i < suits.Length; i++)
             {
                 var recipe = config.recipes[i]; Fund(2000);
                 foreach (var ingredient in recipe.ingredients) inventory.TryAdd(ingredient.item, ingredient.amount);

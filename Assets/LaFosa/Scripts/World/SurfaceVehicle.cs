@@ -13,6 +13,7 @@ namespace LaFosa
         public string DisplayName => kind == GearKind.Boat ? "Lancha de caleta" : "Moto de agua";
         public bool IsMoored { get; private set; }
         public static Vector3 TrenchMooringPosition(float waterLevel) => new Vector3(6, waterLevel, 76);
+        public static Vector3 BoatDockPosition(float waterLevel) => new Vector3(4.8f, waterLevel, 17);
         public bool NearMooring => Vector2.Distance(new Vector2(transform.position.x, transform.position.z), new Vector2(6, 76)) <= 8;
         public string MooringHint => IsMoored ? "G soltar amarre" : NearMooring ? "G amarrar en la fosa" : "Amarre: boya sobre la fosa";
         public override string Prompt => "Subir a " + DisplayName + " · E";
@@ -23,7 +24,7 @@ namespace LaFosa
             if (!gameObject.activeInHierarchy || !session.Economy.Has(kind) || session.Blocked || Passenger != null || diver.Riding != null) return false;
             if (Vector3.Distance(diver.View.transform.position, transform.position + Vector3.up) > 5.5f) return false;
             Passenger = diver; diver.Board(this);
-            session.Notify(DisplayName + ": W/S avanzar, A/D girar, E desembarcar" + (kind == GearKind.Boat ? ", B bodega." : "."));
+            session.Notify(DisplayName + ": W/S avanzar, A/D girar, E desembarcar" + (kind == GearKind.Boat ? ", B bodega y preparación." : "."));
             return true;
         }
         public void Drive(float throttle, float steering, float deltaTime)
@@ -76,6 +77,23 @@ namespace LaFosa
             foreach (var obstacle in Physics.OverlapBox(position + Vector3.up, new Vector3(hullSize.x / 2, 1.2f, hullSize.z / 2), rotation, ~0, QueryTriggerInteraction.Ignore))
                 if (!obstacle.transform.IsChildOf(transform)) return false;
             return true;
+        }
+        internal string DockRecoveryRequirement()
+        {
+            if (kind != GearKind.Boat || session == null || !session.Economy.Has(GearKind.Boat)) return "Primero compra la lancha.";
+            if (Passenger != null) return "Desembarca antes de recuperar la lancha.";
+            Vector3 dock = BoatDockPosition(session.Config.waterLevel);
+            if (gameObject.activeInHierarchy && !IsMoored && Vector3.Distance(transform.position, dock) < .05f &&
+                Quaternion.Angle(transform.rotation, Quaternion.identity) < .1f) return "La lancha ya está en el muelle.";
+            if (!Navigable(dock, Quaternion.identity)) return "Llegada ocupada. Despeja el punto de entrega del muelle.";
+            return "";
+        }
+        internal bool RecoverToDock()
+        {
+            if (DockRecoveryRequirement().Length > 0) return false;
+            // Move the owned object, never create another boat or touch its cargo.
+            Restore(true, BoatDockPosition(session.Config.waterLevel), 0);
+            Physics.SyncTransforms(); return true;
         }
         public bool Disembark()
         {

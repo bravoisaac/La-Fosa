@@ -13,6 +13,8 @@ Entrega del 9 de noviembre de 2026. La ciudad ahora tiene plaza, calles, casas, 
 
 Acércate al mostrador, apunta y pulsa **E**. El local muestra precio, materiales que tienes/necesitas y requisitos. ESC cierra. El tridente ($60) y el pico ($45) no piden materiales para permitir empezar desde cero. El pico no exige tridente.
 
+El **Astillero** también ofrece **RECUPERAR LANCHA**, gratis provisionalmente: trae la misma lancha comprada a la entrega original del muelle, suelta su amarre y conserva la bodega. Pasajero o llegada ocupada impiden el servicio; no se aplica a la moto. Se guarda al completar y se avisa si falla la escritura. [Recuperación y comprobaciones](BODEGA_LANCHA.md).
+
 | Herramienta o accesorio | Dinero | Materiales |
 |---|---:|---|
 | Arpón | $150 | 6 hierro; requiere tridente |
@@ -44,7 +46,7 @@ Apunta al cajón del puesto y pulsa **E** para pasar toda la captura a la mochil
 
 ## Base y viajes
 
-Tras comprar la base, el terminal de la plaza permite ir a ella sin coste. El terminal de la base permite volver a la ciudad. La plataforma incluye rampa desde el agua y un refugio; no añade todavía bodega ni reposición especial de suministros.
+Tras comprar la base, el terminal de la plaza permite ir a ella sin coste. El terminal de la base permite volver a la ciudad. La plataforma incluye rampa desde el agua y un refugio. Desde la entrega 8b, el armario bajo el refugio ofrece **almacén de 36 espacios y preparación gratuita de aire/salud** con E. Solo pesca/minerales, separado de la lancha; exige proximidad desde cubierta y acceso libre. [Funcionamiento, guardado y pruebas](BASE_Y_SUMINISTROS.md).
 
 Con la quinta obra, el terminal de la base ofrece **24, 52, 88, 150, 280, 420 y 620 m**. Cada destino exige haber alcanzado esa profundidad y tener equipo seguro para ella, además de reserva de aire para ascender. El viaje conserva inventario, salud y aire; no es una recarga. Si la llegada está ocupada, no desplaza al buzo. No requiere paredes ni llaves para el descenso manual.
 

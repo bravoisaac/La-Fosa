@@ -2,6 +2,12 @@
 
 Estado vigente: formato v2, compatible con lectura de v1. Una partida local por usuario del sistema. Nueva partida solicita confirmación si existe el principal o respaldo; cancelar conserva ambos. Guardar y volver al menú permanece en el juego si falla la escritura.
 
+La entrega 5a usa los campos existentes: `gear` incorpora `UnderwaterCrossbow` y `selectedTool=4` representa la ballesta. Se valida su propiedad y el requisito de arpón/tridente. Las partidas v1/v2 sin esa herramienta siguen siendo válidas. La fabricación conserva los tres trajes como mejoras separadas; no modifica la reserva de aire. Cargar cancela la mira y restaura el campo visual, incluso si la ballesta sigue seleccionada. Nueva partida elimina su propiedad; Develop restaura costes/materiales y selección originales.
+
+La entrega 4.3 no añade campos: preparar desde base o lancha completa aire/salud de sesión y conserva equipo, inventarios, posición y amarre. Continuar sigue apareciendo en playa con reservas completas. Preparación en Develop no escribe sobre principal/respaldo (`BoatPreparationChecks`, 28 comprobaciones en `unity-boat-preparation-final.log`).
+
+La recuperación de lancha (4.4) tampoco añade campos: actualiza posición/orientación de `Boat` y `moored=false`, conserva compra/carga y guarda inmediatamente. Si falla escribir, el traslado queda en memoria y se avisa para reintentar antes de salir. No se vuelve a crear la embarcación. `BoatRecoveryChecks` verifica Continuar, rechazo sin cambios, error/reintento y aislamiento Develop: 31 comprobaciones, `unity-boat-recovery-final.log`.
+
 ## Qué se conserva
 
 - Dinero, pilas de inventario, compras únicas y herramienta seleccionada.
@@ -10,6 +16,7 @@ Estado vigente: formato v2, compatible con lectura de v1. Una partida local por 
 - Zonas descubiertas, conchas recogidas y propiedad/posición/orientación de vehículos.
 - Amarre de la lancha. En datos antiguos sin ese campo se interpreta como desamarrada.
 - Bodega de la lancha: pesca y minerales en hasta 24 pilas. Campo opcional `boatCargo`; ausente en v1/v2 anteriores equivale a vacío. Se comprueban tipo de objeto, ID, cantidades, capacidad y propiedad de la lancha.
+- Almacén de base independiente: hasta 36 pilas de pesca/minerales en `baseStorage`. Campo opcional; ausente/null carga vacío. Contenido no vacío exige cuarta obra construida; se validan IDs, tipos, cantidades y capacidad. Viajes y rescates conservan el almacén.
 
 Continuar devuelve al buzo a la playa con aire y salud completos. No guarda posición submarina, pasajero embarcado, cámara, recargas ni estado temporal de peces. El rescate conserva mochila y bodega; la carga sigue en la lancha.
 
@@ -38,6 +45,8 @@ Las partidas v1 se validan con las definiciones antiguas de circuitos y recompen
 Los objetos usan `ItemDefinition.id`; las mejoras conservan IDs `huiros`, `naufragio`, `abismo`. Las vetas usan IDs únicos de `WorldBuilder.Minerals`. Compras/vehículos usan nombres estables de `GearKind`, y las conchas `coast-shell-0` a `coast-shell-8`. No cambiar IDs al renombrar títulos visibles. No hay adaptación automática para formatos futuros, semillas distintas o contenido desconocido.
 
 ## Develop y pruebas
+
+La base también participa en los snapshots, reinicios de escenario y Nueva partida. `BaseSupplyChecks` verifica persistencia y separación de ambos almacenes, y conserva principal/respaldo durante Develop: 49 comprobaciones, `unity-base-supplies-final.log`. Preparar aire/salud no cambia datos persistentes: las reservas no se guardan y Continuar ya las completa en playa. [Almacén y preparación de base](BASE_Y_SUMINISTROS.md).
 
 La bodega participa en el snapshot de Develop. Escenarios iniciales y Nueva partida la vacían; terminar pruebas recupera su contenido original. `CargoChecks` verifica carga/menú/Continuar, v1/v2 anteriores, datos inválidos y aislamiento del archivo/respaldo con contenido no vacío: 39 comprobaciones, `unity-cargo-build.log`. [Detalles de bodega y revisión humana](BODEGA_LANCHA.md).
 

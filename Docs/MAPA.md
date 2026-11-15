@@ -1,5 +1,48 @@
 # Mapa dinámico
 
+## Entrega 5a: ballesta fabricable (14 de noviembre)
+
+- Objetivo: primera herramienta de fabricación, posterior al arpón; mira de aumento, alcance de 60 m y recarga de 2 s. Coste provisional $280 + 8 cobre + 10 hierro; sin munición consumible.
+- Motor/entrada: Unity C#, EconomyProgressionSetup → CraftingRecipe → Economy.Crafting → DiveHUD.Shop; HarpoonGun → modelo procedural y cámara del buzo.
+- Estado/conexiones: propiedad en GearKind, selección 5, guardado v2 existente y restauración Develop. Los trajes mantienen su orden propio.
+- Archivos revisados/modificables: receta/catálogo, economía, configuración de editor, HarpoonGun, WorldBuilder.Shop, HUD, validación de guardado, Develop, guía y comprobaciones de editor.
+- Patrones: parciales, costes atómicos, modelos low poly propios, IMGUI y archivos temporales aislados. Sin dependencias nuevas.
+- Evitar: cambios anteriores sin commit, geometría, precios existentes, partidas personales, combustible, puzles y consumibles nuevos.
+- Riesgo medio: doble cobro, requisitos, selección persistente, zoom retenido al pausar/cambiar, obstáculos y recarga eludida. Verificar editor y Windows, sin Play Mode ni abrir jugador. Balance y recorrido humano pendientes.
+- Resultado: terminada técnicamente, 39 comprobaciones de ballesta y regresión aprobadas; principal Windows actualizado (`unity-crossbow-final.log`, salida 0). Añadidos `CrossbowChecks` y `CrossbowPreview`; catálogo persistente actualizado por Setup. Reanudar con alcance de 5b en PLAN_MEJORAS; no dar por terminada toda la etapa 5 ni la evaluación humana.
+- Vistas inspeccionadas: `Docs/Equipo/ballesta.png` y `ballesta-mira.png`; mira abierta para despejar el centro, validación y compilación repetidas tras corregirla. Sin evaluación jugable de visibilidad bajo el agua.
+
+## Entrega 4.4: recuperación de lancha (13 de noviembre)
+
+- Objetivo: servicio gratuito provisional del astillero que devuelve la misma lancha a su entrega inicial, sin perder bodega/propiedad ni duplicar objetos.
+- Motor/entrada: Unity, ShopCounter de construcción → DiveHUD.Shop → GameSession.BoatRecovery → SurfaceVehicle → SaveNow.
+- Estado/conexiones: punto inicial compartido con WorldBuilder.Shop; reusar comprobación de navegación/colisión, despejar amarre solo tras validar, conservar mochila/base/vitales y moto.
+- Revisados/modificables: SurfaceVehicle, WorldBuilder.Shop, DiveHUD.Shop, GameSession.Persistence (solo lectura), nuevo parcial BoatRecovery y pruebas de editor.
+- Patrones: parciales, servicio con requisito visible, cambios completos antes de guardar, Develop temporal. Sin nuevos campos de guardado ni dependencias.
+- Riesgo medio: llegada ocupada, mover pasajero, repetir servicio, error de escritura y carga posterior. Probar muelle real, obstáculos y continuidad en archivos aislados; no jugar ni cambiar precios/recetas.
+- Resultado: terminada; 31 comprobaciones nuevas y regresión aprobadas, Windows actualizado. `unity-boat-recovery-final.log`, salida 0. Fallo de guardado mantiene traslado en memoria y avisa; reintento comprobado. UI y balance humano pendientes. Reanudar 5a desde PLAN_MEJORAS; servicio y archivos en BODEGA_LANCHA.
+
+## Entrega 4.3: preparación en lancha (13 de noviembre)
+
+- Objetivo: completar aire/salud desde el puesto de conducción, abrir B y preparar la salida con la bodega existente.
+- Motor/entrada: Unity, SurfaceVehicle → GameSession.Cargo → DiveHUD.Cargo → GameSession.Preparation → DiverController.RefillSupplies.
+- Estado: panel exclusivo, lancha comprada/activa, pasajero en su asiento y sobre el agua. Sin campos de guardado nuevos; reservas mantienen su semántica actual.
+- Revisados/modificables: GameSession.Base/Cargo, DiveHUD.Cargo, SurfaceVehicle, WorldBuilder.Shop; nuevo parcial Preparation y comprobaciones de editor. Reutilizar UI y acción de base.
+- Conservar: capacidad de almacenes, recetas, precios, amarre, conducción, combustible inexistente, bombona permanente y cambios de 8b aún sin commit.
+- Riesgo bajo/medio: reponer desde moto/agua o panel cerrado, modificar equipo al reponer, mezclar base/lancha. Validar lógica, aislamiento Develop y representación estática; no abrir juego ni Play Mode.
+- Resultado: terminada; 28 comprobaciones nuevas y regresiones aprobadas, Windows actualizado, vista `Docs/Lancha/preparacion.png` inspeccionada. `unity-boat-preparation-final.log`, salida 0. Mapa de archivos y prueba humana en BODEGA_LANCHA; siguiente 4.4. No se jugó ni se validó balance humano.
+
+## Entrega 8b: almacén y preparación en la base (13 de noviembre)
+
+- Objetivo: estación física bajo el refugio, almacén independiente de 36 espacios para pesca/minerales y preparación gratuita de aire/salud actuales.
+- Motor/entrada: Unity C#, WorldBuilder.City → BaseStation (E) → GameSession.Base/Cargo → panel compartido DiveHUD.Cargo → Inventory.TryTransferTo.
+- Estado/conexiones: cuarta obra desbloquea estación; validar distancia, visibilidad, superficie y ausencia de vehículo. Campo opcional v2 `baseStorage`, guardado/restauración y Develop.
+- Patrones: parciales, Interactable, IMGUI 1600 × 900, inventarios atómicos y guardado al final del frame. Reutilizar UI/transferencias de lancha; conservar su acceso B.
+- Revisados/modificables: sesión/Cargo/Persistence/SaveValidation/Developer, SaveStore, DiveHUD.Cargo, WorldBuilder.City, DiverController y pruebas de editor. Añadir BaseStation, GameSession.Base y BaseSupplyChecks.
+- Evitar: precios, recetas, puzles, fosa, partidas personales y dependencias. Bombona permanente; sin combustible ni consumibles nuevos. Capacidad inicial provisional.
+- Riesgo medio: acceso remoto, inventarios mezclados, guardados antiguos, interacción/colisiones y restauración Develop. Validar sin Play Mode ni abrir el juego; actualizar plan y lectura mínima al terminar.
+- Resultado: terminada, 49 comprobaciones nuevas y todas las suites anteriores aprobadas. Windows y vista estática `Docs/Ciudad/base-suministros.png`, salida 0 en `unity-base-supplies-final.log`. Preparación gratuita de reservas actuales; suministros consumibles no añadidos. Revisión humana pendiente. Retomar 4.3 desde PLAN_MEJORAS y BASE_Y_SUMINISTROS.
+
 ## Entrega 4.2b: bodega de lancha (13 de noviembre)
 
 - Objetivo: transferir pesca/minerales entre mochila y bodega de 24 espacios; conservar pilas, propiedad, guardado y aislamiento Develop.

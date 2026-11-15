@@ -16,14 +16,17 @@ namespace LaFosa
             if (!ValidateCity(data)) return false;
             var zones = new HashSet<string>(Config.zones.Select(z => z.id));
             var gearIds = new HashSet<string>(Config.shop.offers.Select(o => o.gear.ToString()));
+            gearIds.UnionWith(Config.recipes.Where(r => r.craftsTool).Select(r => r.tool.ToString()));
             if (!ValidIds(data.gear, gearIds) || !ValidIds(data.treasures, zones) || !ValidIds(data.discoveredZones, zones) ||
                 !ValidIds(data.collectedPickups, new HashSet<string>(pickups.Select(p => p.id)))) return false;
             bool trident = data.gear.Contains(nameof(GearKind.Trident));
             if (!trident && (data.gear.Contains(nameof(GearKind.ReinforcedHarpoon)) || data.gear.Contains(nameof(GearKind.Net)))) return false;
-            if (data.selectedTool < 0 || data.selectedTool > 3 ||
+            if (data.gear.Contains(nameof(GearKind.UnderwaterCrossbow)) && !data.gear.Contains(nameof(GearKind.ReinforcedHarpoon))) return false;
+            if (data.selectedTool < 0 || data.selectedTool > 4 ||
                 (data.selectedTool == 1 && !trident) ||
                 (data.selectedTool == 2 && !data.gear.Contains(nameof(GearKind.ReinforcedHarpoon))) ||
-                (data.selectedTool == 3 && !data.gear.Contains(nameof(GearKind.Net)))) return false;
+                (data.selectedTool == 3 && !data.gear.Contains(nameof(GearKind.Net))) ||
+                (data.selectedTool == 4 && !data.gear.Contains(nameof(GearKind.UnderwaterCrossbow)))) return false;
             foreach (var stack in data.inventory)
                 if (stack == null || string.IsNullOrEmpty(stack.id) || !items.TryGetValue(stack.id, out var item) || stack.count < 1 || stack.count > Mathf.Max(1, item.maxStack)) return false;
             if (data.boatCargo != null)
@@ -31,6 +34,14 @@ namespace LaFosa
                 if (data.boatCargo.Length > BoatCargoSlots ||
                     (data.boatCargo.Length > 0 && !data.gear.Contains(nameof(GearKind.Boat)))) return false;
                 foreach (var stack in data.boatCargo)
+                    if (stack == null || string.IsNullOrEmpty(stack.id) || !items.TryGetValue(stack.id, out var item) ||
+                        !IsCargoItem(item) || stack.count < 1 || stack.count > Mathf.Max(1, item.maxStack)) return false;
+            }
+            // Base storage is optional for all older saves, just like boat cargo.
+            if (data.baseStorage != null)
+            {
+                if (data.baseStorage.Length > BaseStorageSlots || (data.baseStorage.Length > 0 && data.infrastructureLevel < 4)) return false;
+                foreach (var stack in data.baseStorage)
                     if (stack == null || string.IsNullOrEmpty(stack.id) || !items.TryGetValue(stack.id, out var item) ||
                         !IsCargoItem(item) || stack.count < 1 || stack.count > Mathf.Max(1, item.maxStack)) return false;
             }

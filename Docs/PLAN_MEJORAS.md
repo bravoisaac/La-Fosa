@@ -1,18 +1,18 @@
 # La Fosa · plan de mejoras
 
-## Reanudar aquí — 13 de noviembre de 2026
+## Reanudar aquí — 14 de noviembre de 2026
 
 **Objetivo activo:** desarrollar una ciudad comercial: vender pesca y minerales, comprar herramientas en tiendas distintas y pagar dinero/materiales para ampliar el muelle, automatizar pesca y construir una base con viajes rápidos sobre la fosa de 650 m. Petición vigente del usuario: quitar los puzles. El límite del descenso es el aire, nunca una pared ni un sello.
 
-**Última entrega: 4.2b terminada.** Bodega de lancha de 24 espacios, B a bordo, transferencias de una unidad o pila completa de pesca/minerales. Capacidad visible, navegación pausada, guardado v2 compatible y restauración Develop. Ciudad C1–C5 y economía E1–E4 ya implementadas. `Builds/Windows/La Fosa.exe` actualizado.
+**Última entrega: 5a terminada técnicamente.** Ballesta submarina fabricable en Marea → FABRICAR EQUIPO, después del arpón: $280 + 8 cobre + 10 hierro. Tecla 5, 60 m, recarga 2 s y mira manteniendo clic derecho. Permanente, sin munición consumible; conserva orden de trajes, guardado y Develop. Costes/uso provisionales, pendientes de prueba humana. Etapa 5 completa sigue abierta; etapa 4 técnica, 8b, C1–C5 y E1–E4 conservadas. `Builds/Windows/La Fosa.exe` actualizado.
 
-**Evidencia:** `unity-cargo-build.log`, salida 0: 39 comprobaciones nuevas de bodega, más 78 ciudad, 39 económicas, 16 Develop, 18 amarre, 71 fosa, 20 informe y 11 señales. `LA_FOSA_TESTS_OK` y `LA_FOSA_BUILD_OK`. Sin Play Mode ni ejecución del jugador. Detalles y prueba manual: `Docs/BODEGA_LANCHA.md`.
+**Evidencia:** `unity-crossbow-final.log`, salida 0: 39 comprobaciones nuevas de ballesta; pasan 31 recuperación, 28 preparación, 49 base, 39 bodega, 78 ciudad, 40 economía, 16 Develop, 18 amarre, 71 fosa, 20 informe y 11 señales. Pruebas con física de editor y guardados temporales, compilación Windows; sin Play Mode ni jugador. Detalles en `Docs/ECONOMIA_CRAFTING.md` y `Docs/PRUEBAS.md`.
 
-**Siguiente implementación:** 8b, almacenamiento y preparación de suministros en la base, según el orden acordado; 4.3 (preparación en lancha) y 4.4 (recuperación) siguen pendientes. El diseño concreto de suministros aún no está definido: la bombona actual es una mejora permanente y la superficie ya repone aire/salud. No convertirla en consumible ni añadir combustible por inferencia.
+**Siguiente implementación:** acotar 5b, nueva receta/material con función de exploración distinta de la pesca. No hay herramienta ni material decididos todavía: definir utilidad y forma de obtenerlo antes de editar, evitando repetir la ballesta o bloquear el descenso. No marcar toda la etapa 5 por una receta. Mantener bombona permanente y preparación gratuita; no añadir combustible ni consumibles por inferencia.
 
-**Lectura mínima para la próxima fase:** este resumen + `Docs/BODEGA_LANCHA.md` + sección de base en `Docs/CIUDAD_Y_MUELLE.md`. Código inicial: `GameSession.Cargo.cs`, `Inventory.cs`, `GameSession.City.cs`, `WorldBuilder.City.cs` y `CityInteraction.cs`. Ampliar a persistencia/HUD solo al implementar. No releer logs completos ni historial de MAPA/PRUEBAS; buscar marcadores `LA_FOSA_` si hace falta. Hay cambios acumulados sin commit de fases anteriores: conservarlos.
+**Lectura mínima para la próxima fase:** este resumen + `Docs/ECONOMIA_CRAFTING.md` (incluye 5a) + sección de herramientas de `Docs/CONTEXTO_JUEGO.md`. Código inicial: `CraftingRecipe.cs`, `Economy.Crafting.cs`, `EconomyProgressionSetup.cs`; ampliar al sistema de la nueva utilidad una vez acotada. Para tocar ballesta: `HarpoonGun`, `CrossbowChecks`, `GameSession.SaveValidation`. No releer ciudad/barcos ni logs completos. Cambios de 8b, 4.3, 4.4 y 5a sin commit; conservarlos.
 
-**Revisión humana pendiente:** C6/E5 y bodega: compras/ventas, minería, fabricación, obras, redes, viajes, legibilidad, B/ESC y recorrido guardar/cargar. No marcarla completada con pruebas de editor.
+**Revisión humana pendiente:** C6/E5, etapa 4/base y 5a: recorrido, legibilidad/scroll, E/B/Esc, preparación, recuperación en astillero, capacidad/balance y continuidad al reiniciar el juego. Ballesta: comodidad de mira, utilidad a distancia frente al arpón y coste; ficha en ECONOMIA_CRAFTING. No marcarla completada con pruebas de editor ni vistas estáticas.
 
 **Uso del juego:** abrirlo solo cuando el usuario lo pida; no confundir abrir con probar. Esta entrega se comprobó en editor, sin Play Mode. No hay nueva evaluación humana del balance.
 
@@ -30,13 +30,14 @@
 - [x] 4.1 · Lancha de caleta reutiliza la embarcación comprable.
 - [x] 4.2a · Amarre sobre la fosa, tecla G, comprobación de obstáculos y persistencia. Verificación humana pendiente.
 - [x] 4.2b · Bodega: 24 espacios, B a bordo, transferir pesca/minerales por unidad/pila, límites visibles, guardado compatible y 39 comprobaciones sin pérdidas/duplicaciones. Revisión visual y jugable pendiente.
-- [ ] 4.3 · Preparar salida y reponer suministros en un punto definido de la lancha.
-- [ ] 4.4 · Recuperar lancha abandonada y comprobar carga/propiedad/posición entre expediciones.
-- [ ] 5 · Ampliar fabricación: nuevos materiales, recetas y herramientas que aporten usos distintos. La antigua etapa de nuevos puzles queda cancelada.
+- [x] 4.3 · B desde puesto de conducción: bodega y preparación gratuita de aire/salud. Señal física, controles de propiedad/asiento/superficie, 28 comprobaciones, Windows y vista estática; revisión humana pendiente.
+- [x] 4.4 · Recuperación gratuita provisional en astillero, llegada libre, misma lancha/carga/propiedad y amarre soltado. 31 comprobaciones de continuidad y colisiones; Windows actualizado. Revisión humana pendiente.
+- [x] 5a · Ballesta fabricable tras arpón, mira de aumento, 60 m / 2 s, costes completos, guardado y Develop; 39 comprobaciones y Windows. Revisión humana pendiente.
+- [ ] 5 · Ampliar fabricación: 5a entregada; faltan nuevos materiales/recetas y funciones de exploración. Acotar 5b antes de editar. La antigua etapa de nuevos puzles queda cancelada.
 - [ ] 6 · Biomas, recursos y fauna por profundidad, rutas y referencias ambientales. Sin puzles obligatorios.
 - [ ] 7 · Fauna fantástica y peligro legible; evasión antes de daño y herramientas con funciones distintas.
 - [x] 8a · Base sobre la fosa y conexiones a zonas exploradas, entregadas en C4.
-- [ ] 8b · Almacenamiento y preparación de suministros en la base.
+- [x] 8b · Estación física en cuarta obra, almacén de 36 espacios, transferencias y preparación gratuita de aire/salud; guardado y Develop. 49 comprobaciones, Windows y vista estática; prueba humana pendiente.
 - [ ] 9 · Exploradores contratados para apoyo económico en zonas conocidas, sin sustituir la exploración personal.
 - [ ] 10 · Equilibrio, rendimiento, sonido y opciones; comprobar la expedición completa y sus guardados.
 
@@ -52,6 +53,7 @@ La evaluación de las antiguas etapas 1–3 se sustituye por el recorrido econó
 
 - `Docs/CIUDAD_Y_MUELLE.md`: comercios, obras, pesca automática y transporte.
 - `Docs/BODEGA_LANCHA.md`: entrega 4.2b, decisiones, archivos clave y prueba humana pendiente.
+- `Docs/BASE_Y_SUMINISTROS.md`: entrega 8b, criterio de preparación, mapa mínimo y comprobaciones.
 - `Docs/ECONOMIA_CRAFTING.md`: bucle, recursos, recetas y límites.
 - `Docs/PRIMERA_EXPEDICION.md`: ficha humana vigente.
 - `Docs/GUARDADO.md`: compatibilidad v1 → v2 y aislamiento de pruebas.

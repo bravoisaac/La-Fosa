@@ -26,7 +26,7 @@ namespace LaFosa
             }
             DeveloperMode = !DeveloperMode;
             DeveloperPanelOpen = DeveloperMode;
-            Paused = false; InventoryOpen = false; ShopOpen = false; CargoOpen = false;
+            Paused = false; InventoryOpen = false; ShopOpen = false; ResetCargoPanel();
             SaveStatus = "PRUEBA TEMPORAL · los cambios no se guardan.";
             ApplyPause();
             Notify(DeveloperMode ? "DEVELOP · F1 herramientas · F2 probar como jugador" : "JUGADOR DE PRUEBA · reglas normales · F2 volver a Develop");
@@ -35,7 +35,7 @@ namespace LaFosa
         {
             if (!DeveloperSession || Intro) return;
             DeveloperPanelOpen = !DeveloperPanelOpen;
-            Paused = false; InventoryOpen = false; ShopOpen = false; CargoOpen = false;
+            Paused = false; InventoryOpen = false; ShopOpen = false; ResetCargoPanel();
             ApplyPause();
         }
         public void EndDeveloperSession()
@@ -96,7 +96,7 @@ namespace LaFosa
         public void DeveloperEquip()
         {
             if (!DeveloperMode) return;
-            var extra = new[] { GearKind.Trident, GearKind.ReinforcedHarpoon, GearKind.Net, GearKind.Fins, GearKind.OxygenTank, GearKind.MiningPick };
+            var extra = new[] { GearKind.Trident, GearKind.ReinforcedHarpoon, GearKind.Net, GearKind.Fins, GearKind.OxygenTank, GearKind.MiningPick, GearKind.UnderwaterCrossbow };
             Economy.Restore(Economy.Money, CaptureSave().gear.Concat(extra.Select(g => g.ToString())).Distinct().ToArray());
             Diver.Upgrade(DeepTrenchProfile.BottomDepth, 1400);
             Diver.ApplyOxygenTank(Config.shop.oxygenBonus);

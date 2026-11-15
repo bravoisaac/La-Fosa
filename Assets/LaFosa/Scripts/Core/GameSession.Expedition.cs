@@ -39,7 +39,7 @@ namespace LaFosa
             if (Complete)
                 return new ExpeditionObjective(ExpeditionStep.Complete, "Explora la fosa profunda", "Equipo abisal fabricado. Explora hasta 650 m, pesca y recoge cristal del fondo. Vigila presión y reserva de regreso.", "", Vector3.zero);
             bool hasPick = Economy.Has(GearKind.MiningPick);
-            var recipe = Config.recipes[CraftedUpgrades];
+            var recipe = Config.recipes.First(r => !r.craftsTool && r.upgrade == Config.zones[CraftedUpgrades]);
             int price = hasPick ? recipe.price : MiningPickPrice;
             if (hasPick && !Diver.Inventory.HasIngredients(recipe.ingredients))
             {
@@ -52,7 +52,7 @@ namespace LaFosa
             if (Economy.Money >= price)
                 return new ExpeditionObjective(hasPick ? ExpeditionStep.Craft : ExpeditionStep.BuyPick,
                     hasPick ? "Fabrica tu siguiente equipo" : "Compra el pico submarino",
-                    hasPick ? "Tienes dinero y minerales. E en Marea · Buceo → FABRICAR TRAJES → " + recipe.title + ". La mejora se equipa automáticamente."
+                    hasPick ? "Tienes dinero y minerales. E en Marea · Buceo → FABRICAR EQUIPO → " + recipe.title + ". La mejora se equipa automáticamente."
                     : "E en La Veta · Minería → Pico submarino ($" + MiningPickPrice + "). El tridente es opcional para pescar a mayor distancia.", "", CabinWaypoint);
             if (Economy.FishCount > 0 && (Economy.Money + Economy.SaleValue >= price || Diver.Inventory.Stacks.Count >= Diver.Inventory.capacity))
                 return new ExpeditionObjective(ExpeditionStep.Sell, "Vende tu pesca", "Llevas $" + Economy.SaleValue + " en peces. E en Don Lucho y VENDER. Reserva minerales para trajes y obras; puedes vender excedentes en La Veta.", "", CabinWaypoint);

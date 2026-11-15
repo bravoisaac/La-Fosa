@@ -7,31 +7,32 @@ namespace LaFosa
         public const int BoatCargoSlots = 24;
         public Inventory BoatCargo { get; private set; }
         public bool CargoOpen { get; private set; }
-        public bool CanAccessCargo => !Intro && Diver != null && Boat != null && Boat.gameObject.activeInHierarchy &&
+        bool CanAccessBoatCargo => !Intro && Diver != null && Boat != null && Boat.gameObject.activeInHierarchy &&
             Economy.Has(GearKind.Boat) && Diver.Riding == Boat && Boat.Passenger == Diver;
+        public bool CanAccessCargo => CargoAtBase ? CanUseBaseStation(activeBaseStation) : CanAccessBoatCargo;
+        bool CargoActionsAvailable => CargoOpen && CanAccessCargo && !Paused && !DeveloperPanelOpen && !ShopOpen && !InventoryOpen;
         public bool IsCargoItem(ItemDefinition item) => item != null &&
             (item.isFish || Array.IndexOf(Config.minerals, item) >= 0);
 
         public bool OpenCargo()
         {
-            if (Blocked || !CanAccessCargo) return false;
-            CargoOpen = true; ApplyPause(); return true;
+            if (Blocked || !CanAccessBoatCargo) return false;
+            activeBaseStation = null; CargoOpen = true; ApplyPause(); return true;
         }
-        public void CloseCargo() { CargoOpen = false; ApplyPause(); }
+        public void CloseCargo() { ResetCargoPanel(); ApplyPause(); }
         public bool CanTransferCargo(bool deposit, ItemDefinition item, int amount)
         {
-            if (!CargoOpen || !CanAccessCargo || Paused || DeveloperPanelOpen || ShopOpen || InventoryOpen ||
-                !IsCargoItem(item) || amount <= 0) return false;
-            var source = deposit ? Diver.Inventory : BoatCargo;
-            var destination = deposit ? BoatCargo : Diver.Inventory;
+            if (!CargoActionsAvailable || !IsCargoItem(item) || amount <= 0) return false;
+            var source = deposit ? Diver.Inventory : ActiveCargo;
+            var destination = deposit ? ActiveCargo : Diver.Inventory;
             return source.Count(item) >= amount && destination.CanReceive(item, amount);
         }
         public bool TransferCargo(bool deposit, ItemDefinition item, int amount)
         {
             if (!CanTransferCargo(deposit, item, amount))
-            { Notify("Transferencia no disponible: revisa espacio, cantidad y acceso a la lancha."); return false; }
-            var source = deposit ? Diver.Inventory : BoatCargo;
-            var destination = deposit ? BoatCargo : Diver.Inventory;
+            { Notify("Transferencia no disponible: revisa espacio, cantidad y acceso al almacén."); return false; }
+            var source = deposit ? Diver.Inventory : ActiveCargo;
+            var destination = deposit ? ActiveCargo : Diver.Inventory;
             return source.TryTransferTo(destination, item, amount);
         }
     }

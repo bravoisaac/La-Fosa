@@ -87,7 +87,7 @@ namespace LaFosa
                     Panel(540, 705, 520, 90);
                     Text(diver.Riding.DisplayName + " · WASD conducir · E desembarcar", 550, 731, 500, 28, 16, Mint, TextAnchor.MiddleCenter);
                     if (diver.Riding.kind == GearKind.Boat)
-                        Text(diver.Riding.MooringHint + " · B bodega", 550, 765, 500, 24, 14, Gold, TextAnchor.MiddleCenter);
+                        Text(diver.Riding.MooringHint + " · B preparar", 550, 765, 500, 24, 14, Gold, TextAnchor.MiddleCenter);
                 }
                 if (diver.Target != null)
                 {
@@ -112,8 +112,8 @@ namespace LaFosa
                 if (showControls)
                 {
                     Panel(395, 810, 810, 65);
-                    Text("1 MANOS   2 TRIDENTE   3 ARPÓN   4 RED", 410, 819, 780, 22, 14, Mint, TextAnchor.MiddleCenter);
-                    Text("CLIC pescar   E interactuar   TAB mochila   R rescate   F2 Develop", 410, 846, 780, 22, 14, Muted, TextAnchor.MiddleCenter);
+                    Text("1 MANOS   2 TRIDENTE   3 ARPÓN   4 RED   5 BALLESTA", 410, 819, 780, 22, 14, Mint, TextAnchor.MiddleCenter);
+                    Text(harpoon.SelectedTool == 4 ? "CLIC disparar · mantener CLIC DERECHO: mira · 60 m · recarga 2 s" : "CLIC pescar   E interactuar   TAB mochila   R rescate   F2 Develop", 410, 846, 780, 22, 14, Muted, TextAnchor.MiddleCenter);
                 }
             }
             if (Time.unscaledTime < session.MessageUntil)

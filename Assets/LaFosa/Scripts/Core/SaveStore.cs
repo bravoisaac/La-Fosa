@@ -24,6 +24,7 @@ namespace LaFosa
         public int selectedTool;
         public SavedStack[] inventory;
         public SavedStack[] boatCargo;
+        public SavedStack[] baseStorage;
         public string[] gear;
         public string[] treasures;
         public string[] discoveredZones;

@@ -95,12 +95,16 @@ MonoBehaviour:
   recipes:
   - title: Traje reforzado
     upgrade: {fileID: 11400000, guid: a05fc36d05d684e47883d73176a801e2, type: 2}
+    craftsTool: 0
+    tool: 0
     price: 120
     ingredients:
     - item: {fileID: 11400000, guid: 6ed101f73f353e846979f5599d0e411d, type: 2}
       amount: 8
   - title: Equipo presurizado
     upgrade: {fileID: 11400000, guid: d4a602b78c8fddc47bed0ae411a5eb76, type: 2}
+    craftsTool: 0
+    tool: 0
     price: 300
     ingredients:
     - item: {fileID: 11400000, guid: 6ed101f73f353e846979f5599d0e411d, type: 2}
@@ -109,12 +113,24 @@ MonoBehaviour:
       amount: 12
   - title: Traje abisal
     upgrade: {fileID: 11400000, guid: cff961d127000254a90b6cbf1b5755b2, type: 2}
+    craftsTool: 0
+    tool: 0
     price: 650
     ingredients:
     - item: {fileID: 11400000, guid: 97c6f08aed24a0346b8c2ce6633f117d, type: 2}
       amount: 8
     - item: {fileID: 11400000, guid: fe450edd3d2f3034f8711f26eb143328, type: 2}
       amount: 16
+  - title: Ballesta submarina
+    upgrade: {fileID: 0}
+    craftsTool: 1
+    tool: 8
+    price: 280
+    ingredients:
+    - item: {fileID: 11400000, guid: 6ed101f73f353e846979f5599d0e411d, type: 2}
+      amount: 8
+    - item: {fileID: 11400000, guid: 97c6f08aed24a0346b8c2ce6633f117d, type: 2}
+      amount: 10
   infrastructure:
   - title: "1 \xB7 Ampliar el muelle"
     description: Prolonga el muelle 12 m y prepara el primer puesto de pesca.

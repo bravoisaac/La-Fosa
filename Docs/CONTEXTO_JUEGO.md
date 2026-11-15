@@ -34,7 +34,7 @@ No todas las recompensas tienen que ser dinero. Una ruta descubierta, una pista,
 | Primeras herramientas | Pico para minería; tridente opcional para pesca, necesario para comprar arpón/red |
 | Actividad central | Explorar, pescar, extraer minerales y fabricar equipo para descender más |
 | Economía | Vender pesca para financiar compras y recetas; reservar minerales para fabricación |
-| Herramienta futura | Ballesta adaptada al uso submarino; su posición exacta en la progresión está pendiente |
+| Herramienta fabricable | Ballesta submarina posterior al arpón: mira de aumento, 60 m / 2 s; balance provisional |
 | Infraestructura | Pasar de inmersiones desde la costa a una lancha y, después, una base sobre la fosa |
 | Apoyo económico futuro | Contratar exploradores para enviar expediciones |
 | Evolución del entorno | De fauna costera reconocible a biomas extraños y fauna fantástica, con más amenazas al bajar |
@@ -78,9 +78,9 @@ La primera entrega incluye cobre, hierro y cristal, con tres recetas ordenadas h
 
 ## Pesca y equipo
 
-Se conserva la progresión **manos → tridente → arpón**. La ballesta submarina será otra herramienta posterior, con una función que justifique utilizarla. Las redes ofrecen otra forma de capturar fauna.
+Se conserva la progresión **manos → tridente → arpón → ballesta fabricada**. La entrega 5a añade alcance de 60 m y mira de aumento a cambio de recarga de 2 s; su utilidad y balance requieren prueba humana. Las redes ofrecen otra forma de capturar fauna.
 
-Los peces de la orilla huyen lentamente y se pueden alcanzar con las manos; el tridente facilita la pesca cercana. Los peces del mar huyen más rápido que el buzo con aletas, por lo que el arpón permite capturarlos desde fuera del alcance cercano. Esta diferencia de IA ya está implementada. Como propuesta futura, la ballesta podría ofrecer mayor precisión a cambio de una recarga más lenta.
+Los peces de la orilla huyen lentamente y se pueden alcanzar con las manos; el tridente facilita la pesca cercana. Los peces del mar huyen más rápido que el buzo con aletas, por lo que el arpón permite capturarlos desde fuera del alcance cercano. Esta diferencia de IA ya está implementada. La ballesta incorpora una mira que reduce a la mitad el campo visual; no tiene dispersión aleatoria ni consume munición.
 
 La fauna real del catálogo de 49 modelos sigue formando parte del mundo. La fauna fantástica se añadirá gradualmente, sin convertir automáticamente a todos los peces reales en enemigos. La ubicación y el valor de cada especie podrán revisarse para encajar en los nuevos biomas.
 
@@ -118,7 +118,7 @@ Una criatura peligrosa debe mostrar señales que el jugador pueda aprender: post
 
 **Descenso:** cavidad de 650 m, cinco umbrales de presión, señales sin colisión y mejoras persistentes. La progresión de recetas no bloquea el movimiento. Falta probar manualmente orientación, taller y equilibrio del recorrido económico.
 
-**Todavía no está implementado:** bodega y suministros de base/lancha; exploradores; ballesta; fauna fantástica agresiva; capas con fenómenos ambientales propios; historia desarrollada y sonido. Ciudad, obras, pesca automática y viajes están implementados; su balance humano sigue pendiente.
+**Todavía no está implementado:** exploradores; fauna fantástica agresiva; capas con fenómenos ambientales propios; historia desarrollada y sonido. Ballesta fabricable (5a), ciudad, obras, pesca automática, viajes, bodegas de base/lancha, preparación de aire/salud y recuperación de lancha en astillero están implementados; su balance humano sigue pendiente. La preparación actual es gratuita y conserva la bombona permanente; no añade combustible ni consumibles.
 
 ## Criterios para trabajar con Codex
 
@@ -132,4 +132,4 @@ Una criatura peligrosa debe mostrar señales que el jugador pueda aprender: post
 
 ## Decisiones que se resolverán al llegar a su etapa
 
-Consecuencias del rescate o derrota; modelo de compra y reposición de oxígeno; papel de munición y mantenimiento; habilidades concretas de la ballesta; número y profundidad de las capas; mecanismo de descenso desde la base; reglas de los exploradores; historia y final. No es necesario decidirlo todo para empezar a mejorar la primera expedición.
+Consecuencias del rescate o derrota; modelo de compra y reposición de oxígeno; posible papel futuro de munición y mantenimiento; balance de la ballesta y futuras herramientas; número y profundidad de los biomas; reglas de los exploradores; historia y final. La ballesta actual no usa munición consumible. No es necesario decidirlo todo para empezar a mejorar la primera expedición.

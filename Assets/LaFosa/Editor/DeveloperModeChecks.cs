@@ -77,6 +77,10 @@ namespace LaFosa.Editor
                 Check(JsonUtility.ToJson(capture.Invoke(session, null)) == original, "Carga posterior conserva partida anterior");
                 MooringChecks.Validate(session, store);
                 CargoChecks.Validate(session, store);
+                BaseSupplyChecks.Validate(session, store);
+                BoatPreparationChecks.Validate(session, store);
+                BoatRecoveryChecks.Validate(session, store);
+                CrossbowChecks.Validate(session, store);
                 storeField.SetValue(session, new SaveStore(path, _ => false)); session.ToggleDeveloperMode();
                 Check(!session.DeveloperSession, "Fallo de guardado impide Develop");
                 Debug.Log("LA_FOSA_DEVELOPER_TESTS_OK · " + checks + " comprobaciones de modos y guardado aislado, sin Play Mode.");

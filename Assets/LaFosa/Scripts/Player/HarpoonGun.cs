@@ -8,10 +8,12 @@ namespace LaFosa
         public float range = 40;
         public float reloadTime = .65f;
         public int SelectedTool { get; private set; }
-        // Hotkeys: 1 hands, 2 trident, 3 harpoon, 4 net.
-        public string ToolName => SelectedTool == 0 ? "MANOS" : SelectedTool == 1 ? "TRIDENTE" : SelectedTool == 2 ? "ARPÓN" : "RED";
-        public float EffectiveRange => SelectedTool == 0 ? 1.6f : SelectedTool == 1 ? 4 : SelectedTool == 2 ? range : 6;
-        public float EffectiveCooldown => SelectedTool == 0 ? .8f : SelectedTool == 1 ? .45f : SelectedTool == 2 ? reloadTime : 5;
+        // Hotkeys: 1 hands, 2 trident, 3 harpoon, 4 net, 5 crossbow.
+        public string ToolName => SelectedTool == 0 ? "MANOS" : SelectedTool == 1 ? "TRIDENTE" : SelectedTool == 2 ? "ARPÓN" : SelectedTool == 3 ? "RED" : "BALLESTA";
+        public float EffectiveRange => SelectedTool == 0 ? 1.6f : SelectedTool == 1 ? 4 : SelectedTool == 2 ? range : SelectedTool == 3 ? 6 : 60;
+        public float EffectiveCooldown => SelectedTool == 0 ? .8f : SelectedTool == 1 ? .45f : SelectedTool == 2 ? reloadTime : SelectedTool == 3 ? 5 : 2;
+        public bool Aiming { get; private set; }
+        float normalFieldOfView;
         public GameObject[] toolModels;
         public float ReadyIn => Mathf.Max(0, nextShot - Time.time);
         float nextShot;
@@ -47,21 +49,26 @@ namespace LaFosa
             }
             if (restingPositions != null)
                 for (int i = 0; i < toolModels.Length; i++)
-                    toolModels[i].transform.localPosition = restingPositions[i] + Vector3.forward * (i == SelectedTool && i < 2 && Time.time < reachUntil ? Mathf.Sin((reachUntil - Time.time) / reachDuration * Mathf.PI) * .18f : 0);
-            if (diver.Session.Blocked) return;
+                    toolModels[i].transform.localPosition = i == 4 && Aiming ? new Vector3(0, -.16f, .65f) : restingPositions[i] + Vector3.forward * (i == SelectedTool && i < 2 && Time.time < reachUntil ? Mathf.Sin((reachUntil - Time.time) / reachDuration * Mathf.PI) * .18f : 0);
+            if (diver.Session.Blocked) { SetAim(false); return; }
             if (Input.GetKeyDown(KeyCode.Alpha1)) SelectTool(0);
             if (Input.GetKeyDown(KeyCode.Alpha2)) SelectTool(1);
             if (Input.GetKeyDown(KeyCode.Alpha3)) SelectTool(2);
             if (Input.GetKeyDown(KeyCode.Alpha4)) SelectTool(3);
+            if (Input.GetKeyDown(KeyCode.Alpha5)) SelectTool(4);
+            SetAim(Input.GetMouseButton(1));
             if (Input.GetMouseButtonDown(0)) Fire();
         }
         public bool SelectTool(int tool)
         {
-            if (tool < 0 || tool > 3) return false;
+            if (tool < 0 || tool > 4) return false;
+            if (tool == 4 && !diver.Session.Economy.Has(GearKind.UnderwaterCrossbow))
+            { diver.Session.Notify("Fabrica la ballesta en Marea · Buceo después de comprar el arpón."); return false; }
             if ((tool == 1 && !diver.Session.Economy.Has(GearKind.Trident)) || (tool == 2 && !diver.Session.Economy.Has(GearKind.ReinforcedHarpoon)) || (tool == 3 && !diver.Session.Economy.Has(GearKind.Net)))
             { diver.Session.Notify("Compra esta herramienta en la cabaña de Don Lucho."); return false; }
             if (SelectedTool != tool)
             {
+                SetAim(false);
                 reachUntil = 0;
                 if (handsPose != null) handsPose.SetGrip(0);
             }
@@ -70,6 +77,16 @@ namespace LaFosa
             if (toolModels != null) for (int i = 0; i < toolModels.Length; i++) toolModels[i].SetActive(i == tool);
             return true;
         }
+        public void SetAim(bool held)
+        {
+            bool aiming = held && SelectedTool == 4 && diver != null && diver.View != null &&
+                !diver.Session.Blocked && diver.Underwater && diver.Riding == null && diver.Session.Economy.Has(GearKind.UnderwaterCrossbow);
+            if (aiming == Aiming) return;
+            if (aiming) { normalFieldOfView = diver.View.fieldOfView; diver.View.fieldOfView = normalFieldOfView * .5f; }
+            else if (diver != null && diver.View != null) diver.View.fieldOfView = normalFieldOfView;
+            Aiming = aiming;
+        }
+        void OnDisable() { SetAim(false); }
         public void Fire()
         {
             if (diver.Session.Blocked || ReadyIn > 0 || line == null) return;

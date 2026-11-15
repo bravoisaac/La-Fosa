@@ -95,6 +95,7 @@ namespace LaFosa
                 Shape("Soporte del refugio", PrimitiveType.Cylinder, new Vector3(x, config.waterLevel + 4.2f, 81.5f), new Vector3(.2f, 1.8f, .2f), wood, true, platform);
             StageLabel("BASE DE LA FOSA\nENLACE A LA CIUDAD", new Vector3(-12, config.waterLevel + 7, 76), platform);
             BuildTerminal(session, new Vector3(-12, config.waterLevel + 3.3f, 71), true, platform, metal);
+            BuildBaseStation(session, platform, metal, bright);
             BuildTerminal(session, new Vector3(3, 4.1f, -28), false, root, metal);
             var lift = stages[4].transform;
             Shape("Torre del descensor", PrimitiveType.Cube, new Vector3(-5.5f, config.waterLevel + 5, 80), new Vector3(.5f, 5.5f, .5f), metal, true, lift);
@@ -109,6 +110,21 @@ namespace LaFosa
             for (int i = 0; i < 3; i++)
                 foreach (float x in new[] { 7.4f, 10.6f })
                     Shape("Pilote nuevo", PrimitiveType.Cylinder, new Vector3(x, -3, z - 5 + i * 5), new Vector3(.28f, 5.5f, .28f), wood, true, parent);
+        }
+        void BuildBaseStation(GameSession session, Transform parent, Material metal, Material bright)
+        {
+            Vector3 position = new Vector3(-14, config.waterLevel + 3.15f, 80);
+            var station = new GameObject("Estación de almacén y preparación");
+            station.transform.SetParent(parent, false); station.transform.localPosition = position;
+            station.AddComponent<BaseStation>().session = session;
+            Shape("Armario de suministros", PrimitiveType.Cube, Vector3.zero, new Vector3(3, 1.4f, 1), metal, true, station.transform);
+            Shape("Franja de suministros", PrimitiveType.Cube, new Vector3(0, .15f, -.51f),
+                new Vector3(2.7f, .14f, .025f), bright, false, station.transform);
+            var tank = Mat("Bombonas de estación", new Color(.88f, .72f, .32f));
+            foreach (float x in new[] { -1f, 1f })
+                Shape("Reserva de aire de superficie", PrimitiveType.Cylinder, new Vector3(x, 1.1f, 0),
+                    new Vector3(.35f, .4f, .35f), tank, false, station.transform);
+            StageLabel("ALMACÉN / PREPARACIÓN\nE · PESCA, MINERALES, AIRE Y SALUD", position + new Vector3(0, 1.55f, -1), parent);
         }
         void BuildAutomaticFishing(GameSession session, Transform parent, int index, float z, Material wood)
         {

@@ -13,6 +13,8 @@ namespace LaFosa
     {
         public string title;
         public DiveZoneDefinition upgrade;
+        public bool craftsTool;
+        public GearKind tool;
         [Min(1)] public int price;
         public CraftIngredient[] ingredients;
     }

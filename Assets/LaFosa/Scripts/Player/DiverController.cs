@@ -131,8 +131,9 @@ namespace LaFosa
         public void DeveloperRefill()
         {
             if (!Session.DeveloperMode) return;
-            Oxygen = MaxOxygen; Health = 100;
+            RefillSupplies();
         }
+        internal void RefillSupplies() { Oxygen = MaxOxygen; Health = 100; }
         public void Upgrade(float depth, float oxygen)
         {
             SafeDepth = Mathf.Max(SafeDepth, depth); baseOxygen = Mathf.Max(baseOxygen, oxygen); MaxOxygen = baseOxygen + oxygenBonus;

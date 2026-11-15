@@ -53,6 +53,7 @@ namespace LaFosa
             RefreshSaveAvailability();
             Diver.Inventory.Changed += MarkSaveDirty;
             BoatCargo.Changed += MarkSaveDirty;
+            BaseStorage.Changed += MarkSaveDirty;
         }
         void AddItem(ItemDefinition item)
         {
@@ -94,7 +95,7 @@ namespace LaFosa
             if (DeveloperSession) EndDeveloperSession();
             if (!SaveNow()) return false;
             FinishExpeditionReport("menu");
-            Intro = true; Paused = false; InventoryOpen = false; ShopOpen = false; CargoOpen = false;
+            Intro = true; Paused = false; InventoryOpen = false; ShopOpen = false; ResetCargoPanel();
             ApplyPause(); RefreshSaveAvailability(); return true;
         }
         internal void ApplySave(SaveData data)
@@ -111,6 +112,7 @@ namespace LaFosa
                 RestoreCity(data);
                 Diver.Inventory.Restore(data.inventory.Select(s => new InventoryStack(items[s.id], s.count)).ToArray());
                 BoatCargo.Restore((data.boatCargo ?? new SavedStack[0]).Select(s => new InventoryStack(items[s.id], s.count)).ToArray());
+                BaseStorage.Restore((data.baseStorage ?? new SavedStack[0]).Select(s => new InventoryStack(items[s.id], s.count)).ToArray());
                 foreach (var deposit in mineralDeposits)
                 {
                     var saved = data.minerals?.FirstOrDefault(p => p.id == deposit.id);
@@ -122,9 +124,9 @@ namespace LaFosa
                     var saved = data.vehicles.First(v => v.id == vehicle.kind.ToString());
                     vehicle.Restore(Economy.Has(vehicle.kind), saved.position, saved.yaw, saved.moored);
                 }
-                Diver.RestoreEquipment(); Diver.GetComponent<HarpoonGun>().SelectTool(data.selectedTool);
+                Diver.RestoreEquipment(); Diver.GetComponent<HarpoonGun>().SetAim(false); Diver.GetComponent<HarpoonGun>().SelectTool(data.selectedTool);
                 ProgressChanged?.Invoke();
-                Paused = false; InventoryOpen = false; ShopOpen = false; CargoOpen = false;
+                Paused = false; InventoryOpen = false; ShopOpen = false; ResetCargoPanel();
                 wasUnderwater = false; nextPeriodicSave = Time.unscaledTime + 20;
                 Physics.SyncTransforms();
             }
@@ -137,6 +139,7 @@ namespace LaFosa
             version = 2, worldSeed = Config.seed, money = Economy.Money, selectedTool = Diver.GetComponent<HarpoonGun>().SelectedTool,
             inventory = Diver.Inventory.Stacks.Select(s => new SavedStack { id = s.item.id, count = s.count }).ToArray(),
             boatCargo = BoatCargo.Stacks.Select(s => new SavedStack { id = s.item.id, count = s.count }).ToArray(),
+            baseStorage = BaseStorage.Stacks.Select(s => new SavedStack { id = s.item.id, count = s.count }).ToArray(),
             gear = Enum.GetValues(typeof(GearKind)).Cast<GearKind>().Where(Economy.Has).Select(g => g.ToString()).ToArray(),
             treasures = new string[0], equipmentUpgrades = claimedZones.OrderBy(id => id).ToArray(), discoveredZones = discoveredZones.OrderBy(id => id).ToArray(),
             collectedPickups = pickups.Where(p => !p.gameObject.activeSelf).Select(p => p.id).ToArray(),

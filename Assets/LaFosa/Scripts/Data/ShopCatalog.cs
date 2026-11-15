@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LaFosa
 {
-    public enum GearKind { ReinforcedHarpoon, OxygenTank, Fins, Net, Trident, Boat, JetSki, MiningPick }
+    public enum GearKind { ReinforcedHarpoon, OxygenTank, Fins, Net, Trident, Boat, JetSki, MiningPick, UnderwaterCrossbow }
     public enum ShopKind { Fishing, Mining, Diving, Construction, Transit }
 
     [Serializable]

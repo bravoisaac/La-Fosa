@@ -51,19 +51,21 @@ namespace LaFosa
             Config = config;
             Economy = gameObject.AddComponent<Economy>(); Economy.Initialize(this);
             BoatCargo = gameObject.AddComponent<Inventory>(); BoatCargo.capacity = BoatCargoSlots;
+            BaseStorage = gameObject.AddComponent<Inventory>(); BaseStorage.capacity = BaseStorageSlots;
             ApplyPause();
         }
         public void OpenShop(ShopKind shop = ShopKind.Fishing)
         {
-            if (Intro || Config.shop == null || Diver.Riding != null) return;
+            if (Intro || CargoOpen || Config.shop == null || Diver.Riding != null) return;
             if (!ShopOpen) RecordExpeditionEvent("shop");
             CurrentShop = shop;
+            if (shop == ShopKind.Construction) BoatRecoveryFeedback = "La bodega y la propiedad se conservan.";
             InventoryOpen = false; Paused = false; ShopOpen = true; ApplyPause();
         }
         public void CloseShop() { ShopOpen = false; ApplyPause(); }
         public void Begin() { NewGame(); }
         public void ToggleInventory() { if (ShopOpen || CargoOpen) return; InventoryOpen = !InventoryOpen; ApplyPause(); }
-        public void Resume() { Paused = false; InventoryOpen = false; ShopOpen = false; CargoOpen = false; ApplyPause(); }
+        public void Resume() { Paused = false; InventoryOpen = false; ShopOpen = false; ResetCargoPanel(); ApplyPause(); }
         public void Notify(string message) { Message = message; MessageUntil = Time.unscaledTime + 4; }
         public void Reward(DiveZoneDefinition zone)
         {
@@ -92,7 +94,7 @@ namespace LaFosa
             if (Input.GetKeyDown(KeyCode.Tab) && !Paused) ToggleInventory();
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (CargoOpen) CargoOpen = false;
+                if (CargoOpen) ResetCargoPanel();
                 else if (ShopOpen) ShopOpen = false;
                 else if (InventoryOpen) InventoryOpen = false;
                 else Paused = !Paused;
@@ -105,6 +107,7 @@ namespace LaFosa
         }
         void ApplyPause()
         {
+            if (Blocked && Diver != null) Diver.GetComponent<HarpoonGun>()?.SetAim(false);
             UpdateReportMode();
             Time.timeScale = Blocked ? 0 : 1;
             Cursor.lockState = Blocked ? CursorLockMode.None : CursorLockMode.Locked;

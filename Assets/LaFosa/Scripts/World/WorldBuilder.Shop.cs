@@ -61,7 +61,7 @@ namespace LaFosa
         public void BuildVehicles(GameSession session)
         {
             BuildInfrastructure(session);
-            session.Boat = BuildVehicle(session, GearKind.Boat, new Vector3(4.8f, config.waterLevel, 17));
+            session.Boat = BuildVehicle(session, GearKind.Boat, SurfaceVehicle.BoatDockPosition(config.waterLevel));
             session.JetSki = BuildVehicle(session, GearKind.JetSki, new Vector3(13.2f, config.waterLevel, 17));
             Label("EMBARCACIONES\nRecoge aquí tus compras", new Vector3(9, 3.8f, 17), .12f, Color.white);
             var mooring = new GameObject("Amarre de la fosa"); mooring.transform.SetParent(root);
@@ -87,6 +87,12 @@ namespace LaFosa
                 foreach (float side in new[] { -1f, 1f }) Shape("Borda", PrimitiveType.Cube, new Vector3(side, .48f, -.2f), new Vector3(.18f, .5f, 4), hull, false, obj.transform);
                 foreach (float z in new[] { -.7f, 1f }) Shape("Banco", PrimitiveType.Cube, new Vector3(0, .65f, z), new Vector3(1.8f, .15f, .5f), white, false, obj.transform);
                 Shape("Motor fuera de borda", PrimitiveType.Cube, new Vector3(0, .45f, -2.2f), new Vector3(.5f, .85f, .45f), rubber, false, obj.transform);
+                var supplies = new GameObject("Puesto de preparación de lancha"); supplies.transform.SetParent(obj.transform, false);
+                supplies.transform.localPosition = new Vector3(.5f, .4f, .35f);
+                Shape("Caja de preparación", PrimitiveType.Cube, Vector3.zero, new Vector3(.55f, .3f, .6f), hull, false, supplies.transform);
+                Shape("Reserva de aire", PrimitiveType.Cylinder, new Vector3(0, .38f, 0), new Vector3(.22f, .25f, .22f), white, false, supplies.transform);
+                var sign = Label("B · BODEGA / PREPARACIÓN", dock + new Vector3(0, 1.25f, 1.2f), .075f, Color.white);
+                sign.transform.SetParent(obj.transform, true);
             }
             else
             {
@@ -120,7 +126,18 @@ namespace LaFosa
             Shape("Horquilla", PrimitiveType.Cube, new Vector3(0, 0, .5f), new Vector3(.35f, .04f, .04f), steel, false, trident.transform);
             for (int i = -1; i <= 1; i++) Rock("Punta", new Vector3(i * .16f, 0, .69f), new Vector3(.035f, .035f, .22f), rope, false, trident.transform);
             harpoon.SetActive(false); net.SetActive(false); trident.SetActive(false);
-            return new[] { hands, trident, harpoon, net };
+            var crossbow = new GameObject("Ballesta submarina"); crossbow.transform.SetParent(camera, false);
+            crossbow.transform.localPosition = new Vector3(.27f, -.28f, .65f);
+            Shape("Culata", PrimitiveType.Cube, new Vector3(0, 0, -.12f), new Vector3(.1f, .12f, .6f), steel, false, crossbow.transform);
+            Shape("Empuñadura", PrimitiveType.Cube, new Vector3(0, -.12f, -.2f), new Vector3(.08f, .2f, .12f), steel, false, crossbow.transform);
+            Shape("Arco transversal", PrimitiveType.Cube, new Vector3(0, .01f, .27f), new Vector3(.7f, .055f, .09f), steel, false, crossbow.transform);
+            Shape("Cuerda tensada", PrimitiveType.Cube, new Vector3(0, .025f, .17f), new Vector3(.65f, .012f, .012f), rope, false, crossbow.transform);
+            Shape("Virote reutilizable", PrimitiveType.Cube, new Vector3(0, .08f, .23f), new Vector3(.018f, .018f, .66f), rope, false, crossbow.transform);
+            Shape("Base de mira abierta", PrimitiveType.Cube, new Vector3(0, .115f, -.05f), new Vector3(.08f, .012f, .04f), steel, false, crossbow.transform);
+            for (int side = -1; side <= 1; side += 2)
+                Shape("Lateral de mira", PrimitiveType.Cube, new Vector3(side * .035f, .15f, -.05f), new Vector3(.01f, .07f, .04f), steel, false, crossbow.transform);
+            crossbow.SetActive(false);
+            return new[] { hands, trident, harpoon, net, crossbow };
         }
     }
 }

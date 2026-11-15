@@ -9,8 +9,12 @@ namespace LaFosa.Editor
     public static class CityPreview
     {
         public static void BuildAndExport() { ProjectSetup.BuildWindows(); Export(); }
+        public static void BuildAndExportBase() { ProjectSetup.BuildWindows(); ExportBase(); }
         [MenuItem("La Fosa/Exportar ciudad y obras (sin jugar)")]
-        public static void Export()
+        public static void Export() { Export(false); }
+        [MenuItem("La Fosa/Exportar estación de base (sin jugar)")]
+        public static void ExportBase() { Export(true); }
+        static void Export(bool onlyBase)
         {
             var config = AssetDatabase.LoadAssetAtPath<GameConfig>("Assets/LaFosa/Data/Expedicion.asset");
             var preview = new PreviewRenderUtility();
@@ -42,9 +46,14 @@ namespace LaFosa.Editor
                     preview.BeginStaticPreview(new Rect(0, 0, 1600, 1000)); preview.Render();
                     var image = preview.EndStaticPreview(); File.WriteAllBytes(Path.Combine(folder, file), image.EncodeToPNG()); Object.DestroyImmediate(image);
                 }
-                Render("ciudad.png", new Vector3(55, 48, 26), new Vector3(0, 4, -29), 29);
-                Render("muelle-base.png", new Vector3(65, 65, 120), new Vector3(0, 1, 42), 53);
-                Debug.Log("LA_FOSA_CITY_PREVIEW_OK · Dos vistas estáticas, sin Play Mode ni partida.");
+                if (onlyBase)
+                    Render("base-suministros.png", new Vector3(-3, 12, 60), new Vector3(-12, 3.3f, 76), 12);
+                else
+                {
+                    Render("ciudad.png", new Vector3(55, 48, 26), new Vector3(0, 4, -29), 29);
+                    Render("muelle-base.png", new Vector3(65, 65, 120), new Vector3(0, 1, 42), 53);
+                }
+                Debug.Log(onlyBase ? "LA_FOSA_BASE_PREVIEW_OK · Estación de base, sin Play Mode ni partida." : "LA_FOSA_CITY_PREVIEW_OK · Dos vistas estáticas, sin Play Mode ni partida.");
             }
             finally
             {

@@ -1,5 +1,35 @@
 # Validación
 
+## Entrega 5a: ballesta fabricable (14 de noviembre de 2026)
+
+- [x] 39 comprobaciones nuevas (`CrossbowChecks`): receta posterior al arpón, costes atómicos y exactos, taller correcto, sin duplicación ni cambios a trajes/aire, propiedad y selección persistentes, guardados anteriores y estados inválidos, aislamiento/restauración Develop y Nueva partida desde menú.
+- [x] Modelo propio y física real de editor: ballesta captura a 50 m, arpón no alcanza; recarga al cambiar, paredes, mochila llena y límite de 60 m; disparo bloqueado en superficie/panel. Mira al mantener/soltar, sin acumular zoom, cambio de herramienta, panel, callback de desactivación y carga restauran campo visual. Ciclos Start/OnDisable invocados explícitamente por las pruebas; no se prueba entrada física de ratón/teclado ni Play Mode.
+- [x] Regresión: 31 recuperación, 28 preparación, 49 base, 39 bodega, 78 ciudad, 40 economía, 16 Develop, 18 amarre, 71 fosa, 20 informe y 11 señales, más comprobaciones generales.
+- [x] `unity-crossbow-final.log`: salida 0, `LA_FOSA_CROSSBOW_TESTS_OK`, `LA_FOSA_TESTS_OK` y `LA_FOSA_BUILD_OK`; principal Windows actualizado. Archivos temporales aislados. El primer intento restringido no accedió a la licencia; la ejecución local autorizada sí.
+- [x] Vistas estáticas `Docs/Equipo/ballesta.png` y `ballesta-mira.png` exportadas e inspeccionadas; se sustituyó la mira sólida por una abierta para despejar el centro. Versión final recompilada y comprobada, mismo log con `LA_FOSA_CROSSBOW_PREVIEW_OK`. No representan una prueba de visibilidad dentro de la fosa.
+- [ ] Recorrido humano, scroll de cuarta receta, mira en movimiento, visibilidad real bajo el agua, utilidad y balance: ficha en ECONOMIA_CRAFTING. Vistas estáticas no sustituyen jugar.
+
+## Entrega 4.4: recuperación en astillero (13 de noviembre de 2026)
+
+- [x] 31 comprobaciones nuevas (`BoatRecoveryChecks`): mostrador/muelle/obras reales, llegada libre, amarre soltado, mismo objeto y todas las cargas intactas; posición/vitales de buzo y moto conservados; rechazo de llegada ocupada, pasajero, falta de compra, pausa y repetición; recuperación de lancha propia inactiva; navegación/desembarco tras retorno; guardado/Continuar, error y reintento de escritura, Nueva partida y aislamiento/restauración Develop.
+- [x] Regresión: 28 preparación, 49 base, 39 bodega, 78 ciudad, 39 economía, 16 Develop, 18 amarre, 71 fosa, 20 informe y 11 señales, más comprobaciones generales.
+- [x] `unity-boat-recovery-final.log`: salida 0, `LA_FOSA_RECOVERY_TESTS_OK`, `LA_FOSA_TESTS_OK` y `LA_FOSA_BUILD_OK`; entrega principal Windows actualizada. Archivos temporales; sin Play Mode ni jugador.
+- [ ] Legibilidad del servicio, recorrido de recuperación y reinicio real del ejecutable: BODEGA_LANCHA, punto 7. Gratuidad provisional; balance humano pendiente.
+
+## Entrega 4.3: preparación a bordo (13 de noviembre de 2026)
+
+- [x] 28 comprobaciones nuevas: acceso desde puesto, propiedad/actividad, agua/moto/panel cerrado, reservas parciales/llenas, no cambiar equipo/recursos/posición, pausa/foco, rescate, amarre, Continuar y aislamiento/restauración Develop.
+- [x] Regresión completa: 49 base, 39 bodega, 78 ciudad, 39 economía, 16 Develop, 18 amarre, 71 fosa, 20 informe, 11 señales y pruebas generales.
+- [x] Windows y vista estática `Docs/Lancha/preparacion.png` verificados; `unity-boat-preparation-final.log`, salida 0 y marcadores `LA_FOSA_BOAT_PREPARATION_TESTS_OK`, `LA_FOSA_BUILD_OK`, `LA_FOSA_BOAT_PREVIEW_OK`.
+- [ ] Recorrido humano: B, reponer, cerrar, desembarcar y volver; legibilidad del rótulo/panel y scroll. Sin Play Mode ni jugador. Ficha en BODEGA_LANCHA, punto 6.
+
+## Entrega 8b: almacén y preparación en base (13 de noviembre de 2026)
+
+- [x] 49 comprobaciones nuevas (`BaseSupplyChecks`): cuarta obra, estación física, raycast desde cubierta, eje/llegada libres, distancia/obstáculos/agua/vehículo, panel exclusivo, transferencias atómicas, 36 espacios llenos/parciales, reservas sin cambiar equipo/recursos, campos inválidos, viajes, menú/Continuar, v1/v2, Nueva partida y aislamiento/restauración Develop.
+- [x] Regresión: 39 bodega, 78 ciudad, 39 economía, 16 Develop, 18 amarre, 71 fosa, 20 informe, 11 señales y comprobaciones generales. Archivos temporales; sin Play Mode ni jugador.
+- [x] Windows actualizado y vista estática `Docs/Ciudad/base-suministros.png` inspeccionada; rótulo ajustado para evitar oclusión del techo. `unity-base-supplies-final.log`, salida 0, `LA_FOSA_BASE_TESTS_OK`, `LA_FOSA_BUILD_OK` y `LA_FOSA_BASE_PREVIEW_OK`.
+- [ ] Recorrido humano, panel/scroll/teclas, balance de capacidad y reinicio real del ejecutable. Ficha en `Docs/BASE_Y_SUMINISTROS.md`. Las vistas no validan HUD ni jugabilidad.
+
 ## Entrega 4.2b: bodega de lancha (13 de noviembre de 2026)
 
 - [x] 39 comprobaciones nuevas (`CargoChecks`): acceso solo a bordo con propiedad, exclusión de moto/Tab, transferencias unidad/pila, conservación antes de notificar, capacidad llena/parcial, rechazo sin cambios, IDs/cantidades/propiedad de guardado, menú/Continuar, venta solo desde mochila, rescate, Nueva partida, v1/v2 anteriores y aislamiento/restauración Develop.
