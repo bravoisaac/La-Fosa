@@ -26,6 +26,7 @@ namespace LaFosa
         }
         void DrawHud(float scale, Vector3 offset)
         {
+            if (session.AtlasOpen) { DrawAtlas(); return; }
             var diver = session.Diver;
             Panel(30, 28, 270, 82);
             Text("L A  F O S A", 50, 38, 260, 36, 29, Color.white);
@@ -113,7 +114,7 @@ namespace LaFosa
                 {
                     Panel(395, 810, 810, 65);
                     Text("1 MANOS   2 TRIDENTE   3 ARPÓN   4 RED   5 BALLESTA", 410, 819, 780, 22, 14, Mint, TextAnchor.MiddleCenter);
-                    Text(harpoon.SelectedTool == 4 ? "CLIC disparar · mantener CLIC DERECHO: mira · 60 m · recarga 2 s" : "CLIC pescar   E interactuar   TAB mochila   R rescate   F2 Develop", 410, 846, 780, 22, 14, Muted, TextAnchor.MiddleCenter);
+                    Text(harpoon.SelectedTool == 4 ? "CLIC disparar · mantener CLIC DERECHO: mira · 60 m · recarga 2 s" : "CLIC pescar   E interactuar   TAB mochila   M mapa   R rescate   F2 Develop", 410, 846, 780, 22, 14, Muted, TextAnchor.MiddleCenter);
                 }
             }
             if (Time.unscaledTime < session.MessageUntil)
@@ -184,6 +185,7 @@ namespace LaFosa
         {
             DimWorld(new Color(0, .025f, .045f, .75f));
             Panel(535, 210, 530, 470);
+            if (Button("MAPA DE LA FOSA   [M]", 580, 142, 440, 52)) session.ToggleAtlas();
             Text("EN LA CALMA", 580, 246, 440, 50, 33, Color.white);
             Text("Expedición en pausa", 580, 304, 440, 30, 17, Muted);
             if (Button("CONTINUAR", 580, 370, 440, 52)) session.Resume();

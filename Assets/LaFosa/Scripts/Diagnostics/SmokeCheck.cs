@@ -57,6 +57,12 @@ namespace LaFosa
             else
             {
                 Check(session.NewGame(true), "Nueva partida aislada para economía");
+                session.ToggleAtlas();
+                Check(session.Blocked && Time.timeScale == 0, "Atlas pausa la partida");
+                yield return new WaitForEndOfFrame();
+                Check(FindFirstObjectByType<DiveHUD>().AtlasReady, "Imagen del atlas cargada en el HUD");
+                session.ToggleAtlas();
+                Check(!session.Blocked && Time.timeScale == 1, "Cerrar atlas reanuda la partida");
                 if (Array.IndexOf(args, "--water-preview") >= 0)
                 {
                     yield return CaptureWaterViews(session);

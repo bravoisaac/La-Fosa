@@ -14,7 +14,14 @@ namespace LaFosa
         public SurfaceVehicle Boat { get; set; }
         public SurfaceVehicle JetSki { get; set; }
         public bool Paused { get; private set; }
-        public bool Blocked => Intro || InventoryOpen || Paused || ShopOpen || CargoOpen || DeveloperPanelOpen;
+        public bool AtlasOpen { get; private set; }
+        public void ToggleAtlas()
+        {
+            AtlasOpen = !AtlasOpen;
+            ApplyPause();
+            if (AtlasOpen) GetComponent<DiveHUD>()?.LoadAtlas();
+        }
+        public bool Blocked => AtlasOpen || Intro || InventoryOpen || Paused || ShopOpen || CargoOpen || DeveloperPanelOpen;
         public int Treasures { get; private set; }
         public int CraftedUpgrades => Treasures;
         public event System.Action ProgressChanged;
@@ -80,6 +87,16 @@ namespace LaFosa
         void Update()
         {
             if (Intro) return;
+            if (AtlasOpen)
+            {
+                if (Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Escape)) ToggleAtlas();
+                return;
+            }
+            if (Input.GetKeyDown(KeyCode.M) && (!Blocked || Paused && !DeveloperPanelOpen && !ShopOpen && !InventoryOpen && !CargoOpen))
+            {
+                ToggleAtlas();
+                return;
+            }
             if (Input.GetKeyDown(KeyCode.F2)) { ToggleDeveloperMode(); return; }
             if (Input.GetKeyDown(KeyCode.F1) && DeveloperSession) { ToggleDeveloperPanel(); return; }
             if (DeveloperPanelOpen)

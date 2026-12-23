@@ -50,6 +50,7 @@ La ruta principal para las entregas es `Builds/Windows/La Fosa.exe`. Compila con
 | Almacén y preparación en la base | E frente al armario bajo el refugio; B o Esc para cerrar |
 | Linterna | F |
 | Inventario | Tab |
+| Atlas ilustrado (rueda para ampliar, arrastrar para mover) | M para abrir, M o Esc para cerrar |
 | Pausa | Esc |
 | Rescate a la playa | R |
 | Alternar Develop / Jugador de prueba | F2, después de iniciar o continuar partida |
