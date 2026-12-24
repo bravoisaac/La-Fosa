@@ -118,15 +118,17 @@ namespace LaFosa
             float t = Mathf.Clamp01(Depth / (DeepTrenchProfile.BottomDepth * .6f));
             float trench = Mathf.Max(WorldBuilder.TrenchBlend(View.transform.position), Mathf.InverseLerp(60, 100, Depth));
             if (RenderSettings.sun != null) RenderSettings.sun.intensity = Underwater ? Mathf.Lerp(.65f, Mathf.Lerp(.48f, .07f, t), trench) : 1.1f;
-            lamp.intensity = Underwater ? 1.4f : 0;
+            lamp.intensity = Underwater ? 2.4f : 0;
             Color water = Color.Lerp(new Color(.045f, .3f, .29f), Color.Lerp(new Color(.035f, .23f, .24f), new Color(.009f, .025f, .045f), t), trench);
+            float chamber = Mathf.SmoothStep(0,1,Mathf.InverseLerp(50,110,Depth));
+            water = Color.Lerp(water, MarineLife.WaterTint(Depth), chamber);
             RenderSettings.fogColor = Underwater ? water : new Color(.64f, .79f, .81f);
             float shallowFog = Mathf.Clamp(Session.Config.shallowFogDensity, .01f, .2f);
             float deepFog = Mathf.Clamp(Session.Config.deepFogDensity, shallowFog, .2f);
             float coastalFog = Mathf.Clamp(Session.Config.coastalFogDensity, .01f, shallowFog);
-            RenderSettings.fogDensity = Underwater ? Mathf.Lerp(coastalFog, Mathf.Lerp(shallowFog, deepFog, t), trench) : .0035f;
+            RenderSettings.fogDensity = Underwater ? Mathf.Lerp(Mathf.Lerp(coastalFog, Mathf.Lerp(shallowFog, deepFog, t), trench), .023f + .006f*t, chamber) : .0035f;
             View.backgroundColor = Underwater ? water : new Color(.52f, .75f, .83f);
-            RenderSettings.ambientLight = Underwater ? Color.Lerp(new Color(.32f, .52f, .49f), Color.Lerp(new Color(.26f, .44f, .43f), new Color(.08f, .14f, .19f), t), trench) : new Color(.7f, .77f, .78f);
+            RenderSettings.ambientLight = Underwater ? Color.Lerp(new Color(.32f, .52f, .49f), Color.Lerp(new Color(.26f, .44f, .43f), new Color(.34f, .46f, .55f), t), trench) : new Color(.7f, .77f, .78f);
         }
         public void DeveloperRefill()
         {

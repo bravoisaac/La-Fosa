@@ -41,11 +41,13 @@ namespace LaFosa
         // Conservative planning reference for a direct, unsprinted ascent; excludes detours.
         public float ReturnAir(float depth, float safeDepth, float swimSpeed)
         {
-            float air = 0;
+            float air = 0, travelled = 0;
             for (float top = 0; top < depth; top += 2)
             {
                 float bottom = Mathf.Min(depth, top + 2);
-                air += (bottom - top) / Mathf.Max(1, swimSpeed) * OxygenCost(bottom, safeDepth);
+                float length = DeepTrenchProfile.RouteLength(bottom);
+                air += (length - travelled) / Mathf.Max(1, swimSpeed) * OxygenCost(bottom, safeDepth);
+                travelled = length;
             }
             return air;
         }

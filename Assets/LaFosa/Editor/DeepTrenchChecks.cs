@@ -55,14 +55,20 @@ namespace LaFosa.Editor
                 Physics.SyncTransforms(); Physics.queriesHitBackfaces = false;
                 Check(!upperCollider.Raycast(new Ray(new Vector3(0, -86, 76), Vector3.down), out _, 600), "Terreno real abierto sobre la cavidad");
                 Check(upperCollider.Raycast(new Ray(new Vector3(-6, -86, 76), Vector3.down), out var shelf, 4) && Mathf.Abs(shelf.point.y + 88) < .01f, "Repisa lateral conservada junto al acceso");
-                Check(collider.Raycast(new Ray(new Vector3(0, -90, 76), Vector3.down), out var hit, 600) && Mathf.Abs(hit.point.y + 650) < .01f, "Eje central abierto hasta el fondo");
+                Check(collider.Raycast(new Ray(new Vector3(0, -90, 76), Vector3.down), out var hit, 600) && hit.point.y > -150, "Primer puente corta el descenso recto");
                 foreach (var band in config.pressureBands.Where(b => b.depth > 88))
                 {
-                    var origin = new Vector3(0, -band.depth, 76);
-                    Check(!collider.Raycast(new Ray(origin, Vector3.up), out _, band.depth - 87), "Umbral sin techo que cierre el ascenso central");
+                    var origin = DeepTrenchProfile.Route(band.depth);
+
                     Check(collider.Raycast(new Ray(origin, Vector3.right), out _, 150) && collider.Raycast(new Ray(origin, Vector3.left), out _, 150), "Paredes orientadas hacia el agua y colisionables");
                 }
-                Check(!collider.Raycast(new Ray(new Vector3(0, -648, 76), Vector3.up), out _, 560), "Ascenso continuo del fondo a la abertura");
+                foreach (int branch in new[] { -1, 1 })
+                    for (int m = 89; m < 648; m++)
+                    {
+                        Vector3 a = DeepTrenchProfile.Route(m,branch), b = DeepTrenchProfile.Route(m+1,branch);
+                        Check(!collider.Raycast(new Ray(a,b-a),out _,Vector3.Distance(a,b)) &&
+                            !collider.Raycast(new Ray(b,a-b),out _,Vector3.Distance(a,b)), "Ruta abierta a " + m);
+                    }
                 Debug.Log("LA_FOSA_DEEP_TESTS_OK · " + checks + " comprobaciones de perfil, aire y MeshCollider en editor, sin Play Mode.");
             }
             finally

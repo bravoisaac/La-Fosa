@@ -71,7 +71,7 @@ namespace LaFosa
             if (requirement.Length > 0) { Notify(requirement); return false; }
             float offset = Diver.View.transform.position.y - Diver.transform.position.y;
             Vector3 target = depth < 0 ? Config.spawn : depth == 0 ? BaseArrival + Vector3.up * Config.waterLevel
-                : new Vector3(DeepTrenchProfile.Axis.x, Config.waterLevel - depth - offset, DeepTrenchProfile.Axis.y);
+                : DeepTrenchProfile.Route(depth) + Vector3.up * (Config.waterLevel - offset);
             var controller = Diver.GetComponent<CharacterController>();
             Vector3 center = target + controller.center;
             float half = Mathf.Max(0, controller.height * .5f - controller.radius);

@@ -8,23 +8,66 @@ namespace LaFosa
         public const float EntranceDepth = 88, BottomDepth = 650;
         public static readonly Vector2 Axis = new Vector2(0, 76);
         public const int Sides = 32;
-        static readonly float[] Depths = { 88, 104, 140, 166, 215, 280, 340, 420, 480, 560, 620, 650 };
-        static readonly Vector2[] Widths =
-        {
-            new Vector2(4, 4), new Vector2(9, 8), new Vector2(15, 12), new Vector2(10, 11),
-            new Vector2(25, 19), new Vector2(23, 21), new Vector2(31, 25), new Vector2(24, 22),
-            new Vector2(37, 30), new Vector2(44, 35), new Vector2(55, 43), new Vector2(52, 41)
+        // Each station stores depth, east/north offset and horizontal radius.
+        static readonly Vector4[] Stations = {
+            new Vector4(88,0,0,4), new Vector4(112,0,0,29),
+            new Vector4(132,0,0,40), new Vector4(152,0,0,35),
+            new Vector4(172,23,8,16), new Vector4(196,23,8,19),
+            new Vector4(216,12,12,51), new Vector4(240,12,12,54),
+            new Vector4(260,12,12,48), new Vector4(284,-22,-4,19),
+            new Vector4(308,-22,-4,21), new Vector4(332,-14,-12,56),
+            new Vector4(356,-14,-12,62), new Vector4(380,-14,-12,53),
+            new Vector4(408,24,-6,18), new Vector4(432,24,-6,21),
+            new Vector4(456,12,14,56), new Vector4(480,12,14,61),
+            new Vector4(504,12,14,54), new Vector4(532,-25,8,19),
+            new Vector4(556,-25,8,24), new Vector4(580,-10,-9,62),
+            new Vector4(600,-10,-9,66), new Vector4(620,0,0,72),
+            new Vector4(650,0,0,83)
         };
+        public static readonly float[] Bridges = {132,240,356,480,600};
+        static Vector4 Station(float depth)
+        {
+            for (int i = 1; i < Stations.Length; i++)
+            {
+                var a = Stations[i-1]; var b = Stations[i];
+                if (depth <= b.x) return Vector4.Lerp(a,b,Mathf.InverseLerp(a.x,b.x,depth));
+            }
+            return Stations[Stations.Length-1];
+        }
         public static Vector2 Center(float depth)
         {
-            float t = Mathf.Clamp01((depth - EntranceDepth) / 55);
-            return Axis + t * new Vector2(Mathf.Sin(depth * .018f) * 6, Mathf.Sin(depth * .012f) * 4);
+            var s = Station(depth);
+            return Axis + new Vector2(s.y,s.z);
         }
         public static Vector2 Width(float depth)
         {
-            for (int i = 1; i < Depths.Length; i++)
-                if (depth <= Depths[i]) return Vector2.Lerp(Widths[i - 1], Widths[i], Mathf.InverseLerp(Depths[i - 1], Depths[i], depth));
-            return Widths[Widths.Length - 1];
+            float r = Station(depth).w;
+            return new Vector2(r, r * .82f);
+        }
+        public static Vector3 Route(float depth, int branch = 1)
+        {
+            var c = Center(depth);
+            for (int i = 0; i < Bridges.Length; i++)
+            {
+                float delta = Mathf.Abs(depth - Bridges[i]);
+                if (delta >= 20) continue;
+                float turn = 1 - Mathf.SmoothStep(0,1,Mathf.InverseLerp(6,20,delta));
+                c.x += branch * (i % 2 == 0 ? 1 : -1) * turn * (i == 0 ? 12 : 16);
+            }
+            return new Vector3(c.x,-depth,c.y);
+        }
+        static readonly float[] Distances = BuildDistances();
+        static float[] BuildDistances()
+        {
+            var distances = new float[(int)BottomDepth + 1];
+            for (int i = 1; i < distances.Length; i++)
+                distances[i] = distances[i-1] + Vector3.Distance(Route(i-1),Route(i));
+            return distances;
+        }
+        public static float RouteLength(float depth)
+        {
+            int i = Mathf.Clamp(Mathf.FloorToInt(depth),0,Distances.Length-2);
+            return Mathf.Lerp(Distances[i],Distances[i+1],depth-i) + Mathf.Max(0,depth-BottomDepth);
         }
         public static Vector3 Wall(float depth, int side)
         {
@@ -42,20 +85,5 @@ namespace LaFosa
         public static bool IsOpeningCell(float x, float z, float step)
             => x >= -4 && x + step <= 4 && z >= 72 && z + step <= 80;
 
-        public static Vector3 PillarCenter(int pillar, float depth)
-        {
-            float start = pillar == 0 ? 185 : 270, end = pillar == 0 ? 430 : 525;
-            float t = Mathf.InverseLerp(start, end, depth);
-            Vector3 wall = Wall(depth, pillar == 0 ? Sides / 2 : 0);
-            Vector3 inner = new Vector3((pillar == 0 ? -11 : 13) + Mathf.Sin(depth * .025f + pillar) * 3,
-                -depth, Axis.y + (pillar == 0 ? -1 : 3));
-            return Vector3.Lerp(wall, inner, Mathf.Pow(Mathf.Max(0, Mathf.Sin(t * Mathf.PI)), .45f));
-        }
-        public static float PillarRadius(int pillar, float depth)
-        {
-            float start = pillar == 0 ? 185 : 270, end = pillar == 0 ? 430 : 525;
-            float t = Mathf.InverseLerp(start, end, depth);
-            return Mathf.Max(.15f, Mathf.Sin(t * Mathf.PI) * (pillar == 0 ? 5 : 6));
-        }
     }
 }

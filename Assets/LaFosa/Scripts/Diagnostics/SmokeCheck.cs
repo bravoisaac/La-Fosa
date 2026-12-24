@@ -61,8 +61,56 @@ namespace LaFosa
                 Check(session.Blocked && Time.timeScale == 0, "Atlas pausa la partida");
                 yield return new WaitForEndOfFrame();
                 Check(FindFirstObjectByType<DiveHUD>().AtlasReady, "Imagen del atlas cargada en el HUD");
+                Physics.SyncTransforms();
+                foreach (int direction in new[] {1,-1})
+                foreach (int branch in new[] {1,-1})
+                {
+                    int blockedAt = 0;
+                    for (int m = direction > 0 ? 86 : 648; direction > 0 ? m < 648 : m > 86; m += direction)
+                    {
+                        Vector3 start = DeepTrenchProfile.Route(m,branch);
+                        Vector3 delta = DeepTrenchProfile.Route(m+direction,branch)-start;
+                        if (Physics.CapsuleCast(start + Vector3.down * 1.25f, start, .42f, delta.normalized, out var obstruction, delta.magnitude, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            Debug.Log("Obstáculo " + obstruction.collider.name + " a " + m);
+                            blockedAt = m; break;
+                        }
+                    }
+                    Check(blockedAt == 0, (direction > 0 ? "Descenso" : "Ascenso") + " por ramal " + branch + " entre 86 y 648 m. Bloqueo " + blockedAt);
+                }
+                Check(Physics.Raycast(DeepTrenchProfile.Route(91),Vector3.down,60), "Bóveda interrumpe el descenso recto");
+                Check(session.Config.ReturnAir(650,650,6)*2.4f < session.Config.zones.Last().unlockedOxygen, "Aire para ida y vuelta por las curvas");
+                var reefs = FindObjectsByType<MarineLife>(FindObjectsSortMode.None);
+                Check(reefs.Length == 8, "Ocho hábitats marinos");
+                Check(reefs.All(r => r.GetComponentsInChildren<MeshFilter>().Length == 25 &&
+                    r.GetComponentsInChildren<MeshFilter>().All(m => m.sharedMesh.vertexCount > 0) &&
+                    r.GetComponentInChildren<Light>() != null), "Jardines, peces, medusas e iluminación en cada hábitat");
+                var atlasHud = FindFirstObjectByType<DiveHUD>();
+                Check(atlasHud.AtlasLayer(0) == 0 && atlasHud.AtlasLayer(1) == 1, "Costa y primera inmersión");
+                int layer = 2;
+                foreach (var band in session.Config.pressureBands)
+                {
+                    Check(atlasHud.AtlasLayer(band.depth - .1f) == layer - 1 && atlasHud.AtlasLayer(band.depth) == layer, "Tramo del atlas a " + band.depth);
+                    atlasHud.FocusLayer(layer++);
+                }
+                atlasHud.FocusLayer(-1);
                 session.ToggleAtlas();
                 Check(!session.Blocked && Time.timeScale == 1, "Cerrar atlas reanuda la partida");
+                if (Array.IndexOf(args, "--reef-preview") >= 0)
+                {
+                    diver.Upgrade(650,1400);
+                    foreach (int level in new[] {132,240,356,480,600,642})
+                    {
+                        var c = DeepTrenchProfile.Center(level);
+                        var origin = new Vector3(c.x,-level,c.y);
+                        Teleport(diver, origin + (level == 642 ? new Vector3(6,2,-14) : new Vector3(13,16,-13)));
+                        diver.LookAt(origin + Vector3.up * (level == 642 ? -2 : 10));
+                        yield return new WaitForSecondsRealtime(.3f);
+                        Capture(diver.View,"reef-"+level+".png");
+                    }
+                    File.WriteAllText(resultPath,"CAPTURED");
+                    Application.Quit(); yield break;
+                }
                 if (Array.IndexOf(args, "--water-preview") >= 0)
                 {
                     yield return CaptureWaterViews(session);

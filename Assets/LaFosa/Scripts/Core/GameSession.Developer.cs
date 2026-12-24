@@ -106,8 +106,8 @@ namespace LaFosa
         {
             if (!DeveloperMode) return;
             float viewOffset = Diver.View.transform.position.y - Diver.transform.position.y;
-            var axis = DeepTrenchProfile.Axis;
-            Vector3 target = depth <= 0 ? Config.spawn : new Vector3(axis.x, Config.waterLevel - Mathf.Clamp(depth, 1, 620) - viewOffset, axis.y);
+            var position = DeepTrenchProfile.Route(Mathf.Clamp(depth, 1, 620));
+            Vector3 target = depth <= 0 ? Config.spawn : position + Vector3.up * (Config.waterLevel - viewOffset);
             Diver.LeaveVehicle(target);
             Physics.SyncTransforms();
             Notify(depth <= 0 ? "Playa de prueba." : "Profundidad de prueba: " + depth.ToString("0") + " m.");

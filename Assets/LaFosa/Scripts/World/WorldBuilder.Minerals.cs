@@ -30,7 +30,7 @@ namespace LaFosa
             }
             var crystal = config.minerals[2]; var deepMaterial = Mat("Cristal del fondo", crystal.color, true);
             for (int i = 0; i < 5; i++)
-                CreateDeposit("mineral-fondo-" + i, crystal, new Vector3((i - 2) * 4, -DeepTrenchProfile.BottomDepth + .6f, 76), deepMaterial);
+                CreateDeposit("mineral-fondo-" + i, crystal, new Vector3((i - 2) * 4, -DeepTrenchProfile.BottomDepth + .6f, 79), deepMaterial);
         }
         void CreateDeposit(string id, ItemDefinition mineral, Vector3 position, Material material)
         {

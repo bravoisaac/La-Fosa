@@ -4,7 +4,7 @@ Prototipo original en **Unity 6.3 LTS (6000.3.26f1)**. Exploración low poly en 
 
 Dirección del proyecto: [contexto de diseño para Codex](Docs/CONTEXTO_JUEGO.md) y [plan de mejora por etapas](Docs/PLAN_MEJORAS.md). Para continuar el desarrollo, empezar por **Reanudar aquí**, al inicio del plan: contiene objetivo, pasos marcados, evidencia y pendiente inmediato. Estos documentos distinguen la visión futura de las funciones implementadas que se describen aquí.
 
-La referencia de mapa del usuario se implementa como una **fosa de 650 m**, con cavidad irregular, cámaras laterales y rutas alrededor de pilares. Cinco umbrales aumentan presión y consumo de aire sin bloquear el paso. [Sección estática del mapa](Docs/Mapa/fosa-seccion.png) · [Profundidades, equipo y límites de validación](Docs/DESCENSOS.md). La costa y las ruinas del naufragio se conservan. La progresión usa pesca, minerales y fabricación; no se generan puzles ni cofres. La ampliación no equivale todavía a cinco biomas terminados.
+El objetivo del descenso es alcanzar el Corazón de la Fosa, en la cámara del fondo de 650 m. Entra por la abertura de 88 m. Los puentes de 132, 240, 356, 480 y 600 m dividen el paso en dos. Sigue las luces turquesa o ámbar y cambia de ramal cuando vuelvan a juntarse. Usa C o Ctrl para bajar, WASD para rodear las bóvedas y Espacio para subir. La reserva de aire estima el regreso por las balizas. La ilustración de M es orientativa y la sección estática de Docs/Mapa corresponde al terreno anterior.
 
 ## Ciudad, comercios y obras
 
@@ -50,7 +50,7 @@ La ruta principal para las entregas es `Builds/Windows/La Fosa.exe`. Compila con
 | Almacén y preparación en la base | E frente al armario bajo el refugio; B o Esc para cerrar |
 | Linterna | F |
 | Inventario | Tab |
-| Atlas ilustrado (rueda para ampliar, arrastrar para mover) | M para abrir, M o Esc para cerrar |
+| Atlas interactivo (elige un tramo o centra tu nivel, rueda o doble clic para ampliar, arrastra para mover) | M para abrir, M o Esc para cerrar |
 | Pausa | Esc |
 | Rescate a la playa | R |
 | Alternar Develop / Jugador de prueba | F2, después de iniciar o continuar partida |

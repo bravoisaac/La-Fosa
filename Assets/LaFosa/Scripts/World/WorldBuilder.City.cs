@@ -100,7 +100,7 @@ namespace LaFosa
             var lift = stages[4].transform;
             Shape("Torre del descensor", PrimitiveType.Cube, new Vector3(-5.5f, config.waterLevel + 5, 80), new Vector3(.5f, 5.5f, .5f), metal, true, lift);
             Shape("Brazo del descensor", PrimitiveType.Cube, new Vector3(-2.75f, config.waterLevel + 7.5f, 76), new Vector3(6, .25f, .25f), metal, false, lift);
-            Shape("Cable guía sin colisión", PrimitiveType.Cube, new Vector3(.8f, config.waterLevel - 307, 76), new Vector3(.035f, 630, .035f), bright, false, lift);
+            Shape("Cable guía sin colisión", PrimitiveType.Cube, new Vector3(.8f, config.waterLevel - 40, 76), new Vector3(.035f, 96, .035f), bright, false, lift);
             StageLabel("DESCENSOR RÁPIDO\nUSA EL TERMINAL DE LA BASE", new Vector3(-5.5f, config.waterLevel + 8.5f, 78), lift);
             holder.AddComponent<InfrastructureView>().Initialize(session, stages);
         }

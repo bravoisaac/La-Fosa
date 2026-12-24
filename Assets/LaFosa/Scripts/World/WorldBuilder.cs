@@ -21,7 +21,9 @@ namespace LaFosa
         public static float FloorHeight(float x, float z)
         {
             float shelf = Mathf.Lerp(3, -9, Mathf.InverseLerp(-12, 24, z));
-            float r = Vector2.Distance(new Vector2(x, z), TrenchCenter);
+            float lateral = Mathf.Abs(x);
+            // Keep the original mouth and the mining terraces. Extend both outer shelves.
+            float r = Vector2.Distance(new Vector2(Mathf.Min(lateral, 10) + Mathf.Max(0, lateral - 10) * .46f, z), TrenchCenter);
             if (r > TrenchOuterRadius) return shelf;
             if (r > 27) return Mathf.Lerp(-24, -9, (r - 27) / 4);
             if (r > 23) return -24;
