@@ -25,7 +25,7 @@ namespace LaFosa.Editor
                 {
                     Zone("01_Huiros", "01 · Bosque de huiros", "La luz aún alcanza las ruinas.", new Vector3(0, -23.5f, 50), 12, 64, 155, new[]{0,1,2}, new Color(.38f,.91f,.74f), Item("perla", "Perla del Pacífico", "Primer tesoro. Mejora permanente de esta sesión: 64 m y 155 s de oxígeno.", 1, new Color(.8f,.96f,.88f))),
                     Zone("02_Naufragio", "02 · Ecos del naufragio", "El océano conserva sus secretos.", new Vector3(0, -51.5f, 58), 35, 100, 200, new[]{1,0,2,1}, new Color(.35f,.67f,1), Item("brujula", "Brújula sumergida", "Segundo tesoro. Mejora de equipo: 100 m y 200 s de oxígeno.", 1, new Color(.99f,.73f,.35f))),
-                    Zone("03_Abismo", "03 · Corazón del abismo", "Un resplandor en la oscuridad.", new Vector3(0, -87.5f, 70), 67, 650, 1400, new[]{2,1,0,2,0}, new Color(.74f,.49f,1), Item("corazon", "Corazón del abismo", "Equipo de exploración profunda: 650 m y 1400 unidades de aire. Reserva aire para regresar.", 1, new Color(.76f,.54f,1)))
+                    Zone("03_Abismo", "03 · Corazón del abismo", "Un resplandor en la oscuridad.", new Vector3(0, -87.5f, 70), 67, 1100, 2200, new[]{2,1,0,2,0}, new Color(.74f,.49f,1), Item("corazon", "Corazón del abismo", "Equipo de exploración profunda: 1100 m y 2200 unidades de aire. Reserva aire para regresar.", 1, new Color(.76f,.54f,1)))
                 };
                 AssetDatabase.CreateAsset(config, DataPath + "/Expedicion.asset");
             }

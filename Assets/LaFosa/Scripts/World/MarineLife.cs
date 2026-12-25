@@ -7,7 +7,7 @@ namespace LaFosa
     // Each reef is a single batched mesh. Swimming animals share two small meshes per habitat.
     public sealed class MarineLife : MonoBehaviour
     {
-        static readonly float[] Levels = { 18, 52, 132, 240, 356, 480, 600, 642 };
+        static readonly float[] Levels = { 18, 52, 164, 340, 540, 756, 976, 1092 };
         static readonly Color[] Glow = {
             new Color(.28f,1,.65f), new Color(.18f,.88f,1), new Color(.23f,1,.78f),
             new Color(1,.79f,.38f), new Color(.78f,.4f,1), new Color(.22f,.74f,1),
@@ -198,8 +198,37 @@ namespace LaFosa
                 {
                     float z=j*3.4f;
                     var p=center+new Vector3(j%2==0?4:-4,4.6f-.003f*z*z,z);
-                    if(i==7) p=new Vector3(19*Mathf.Sin(j),-650,76+16*Mathf.Cos(j));
+                    if(i==7) p=new Vector3(19*Mathf.Sin(j),-1100,76+16*Mathf.Cos(j));
                     Garden(reef,p,Vector3.up,Vector3.right,3.6f+.95f*Mathf.Sin(j*2),j%3==0||i==4);
+                }
+            }
+            if(i>=2 && i<=6)
+            {
+                for(int tier=0;tier<DeepTrenchProfile.ShelfOffsets.Length;tier++)
+                {
+                    float ledge=depth+DeepTrenchProfile.ShelfOffsets[tier];
+                    int face=Mathf.RoundToInt(DeepTrenchProfile.ShelfAngle(i-2,tier)*16/Mathf.PI);
+                    for(int bank=0;bank<2;bank++)
+                    for(int j=-3;j<=3;j++)
+                    {
+                        int edge=(face+bank*16+j+64)%32;
+                        Vector3 lip=DeepTrenchProfile.Wall(ledge,edge);
+                        Vector3 above=DeepTrenchProfile.Wall(ledge-4,edge);
+                        Vector3 below=DeepTrenchProfile.Wall(ledge+4,edge);
+                        Vector3 tangent=new Vector3(-Mathf.Sin(edge*Mathf.PI/16),0,Mathf.Cos(edge*Mathf.PI/16));
+                        float size=3.5f+1.7f*Mathf.Cos(edge*11+tier);
+                        Garden(reef,Vector3.Lerp(lip,above,.24f)+Vector3.down*.32f,Vector3.up,tangent,size,j%3==0);
+                        Vector3 rootPoint=Vector3.Lerp(lip,below,.13f);
+                        for(int strand=0;strand<3;strand++)
+                        {
+                            Vector3 start=rootPoint+tangent*(strand-1)*.54f;
+                            Vector3 mid=start+Vector3.down*size+tangent*.4f;
+                            Vector3 end=mid+Vector3.down*(size+strand)+tangent*Mathf.Sin(edge+strand);
+                            reef.Tube(start,mid,.17f,.095f,0,5);
+                            reef.Tube(mid,end,.095f,.04f,2,5);
+                            reef.Tube(end,end+Vector3.down*.63f,.18f,.005f,1,6);
+                        }
+                    }
                 }
             }
             if (i==7)
@@ -233,7 +262,7 @@ namespace LaFosa
                 float direction=j%2==0?1:-1;
                 float angle=bell?phase+time*.075f:depth*.037f+(j%2)*Mathf.PI+direction*(time*.28f+j*.095f);
                 float r=depth<88? (depth<30?10:5) : 14+2*Mathf.Sin(phase);
-                float height=depth<88?4:depth>630?1:16;
+                float height=depth<88?4:depth>1050?1:16;
                 float pulse=Mathf.Sin(time*2.2f+phase);
                 float dy=height+Mathf.Sin(phase)*1.6f+Mathf.Sin(time+phase)*.55f;
                 a.localPosition=center+new Vector3(Mathf.Sin(angle)*r,dy,Mathf.Cos(angle)*r*.78f);

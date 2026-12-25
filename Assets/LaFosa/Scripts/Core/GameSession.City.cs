@@ -7,7 +7,7 @@ namespace LaFosa
         public const int FishingCapacity = 10;
         public const float FishingSeconds = 60;
         public static readonly Vector3 BaseArrival = new Vector3(-12, 2.55f, 76);
-        public static readonly float[] DescentStops = { 24, 52, 88, 150, 280, 420, 620 };
+        public static readonly float[] DescentStops = { 24, 52, 88, 150, 280, 420, 620, 800, 1040 };
         public int InfrastructureLevel { get; private set; }
         public float ExploredDepth { get; private set; }
         readonly int[] automaticFish = new int[2];
@@ -85,12 +85,13 @@ namespace LaFosa
         void RestoreCity(SaveData data)
         {
             InfrastructureLevel = data.infrastructureLevel; ExploredDepth = data.exploredDepth;
+            SiteFlags = data.siteFlags;
             for (int i = 0; i < 2; i++)
             { automaticFish[i] = data.automaticFish == null ? 0 : data.automaticFish[i]; fishingProgress[i] = data.fishingProgress == null ? 0 : data.fishingProgress[i]; }
         }
         bool ValidateCity(SaveData data)
         {
-            if (data.infrastructureLevel < 0 || data.infrastructureLevel > Config.infrastructure.Length || !Finite(data.exploredDepth) || data.exploredDepth < 0 || data.exploredDepth > DeepTrenchProfile.BottomDepth) return false;
+            if (data.siteFlags < 0 || data.siteFlags > 31 || data.infrastructureLevel < 0 || data.infrastructureLevel > Config.infrastructure.Length || !Finite(data.exploredDepth) || data.exploredDepth < 0 || data.exploredDepth > DeepTrenchProfile.BottomDepth) return false;
             // Absent optional fields are older v1/v2 saves with no city progress.
             if (data.automaticFish == null && data.fishingProgress == null) return data.infrastructureLevel == 0;
             if (data.automaticFish == null || data.fishingProgress == null || data.automaticFish.Length != 2 || data.fishingProgress.Length != 2) return false;

@@ -87,7 +87,7 @@ namespace LaFosa.Editor
                 foreach (var ingredient in recipe.ingredients) inventory.TryAdd(ingredient.item, ingredient.amount);
                 Check(session.Economy.Craft(recipe) && diver.SafeDepth == recipe.upgrade.unlockedDepth, "Fabricar mejora " + i);
             }
-            Check(session.Complete && session.CraftedUpgrades == 3 && diver.SafeDepth >= 650, "Economía y fabricación permiten alcanzar fondo profundo");
+            Check(session.Complete && session.CraftedUpgrades == 3 && diver.SafeDepth >= 1100, "Economía y fabricación permiten alcanzar fondo profundo");
             var saved = Capture();
             Check(session.ReturnToMenu() && session.ContinueGame() && JsonUtility.ToJson(Capture()) == JsonUtility.ToJson(saved), "Carga v2 conserva costes, materiales, mejoras y enfriamiento");
             var invalid = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(saved)); invalid.equipmentUpgrades = new[] { config.zones[2].id };
@@ -102,7 +102,7 @@ namespace LaFosa.Editor
             legacy.puzzles = config.zones.Select(z => new SavedPuzzle { id = z.id, turns = new int[z.stonePuzzle.Count], solved = true }).ToArray();
             Check(store.TrySave(legacy, out _), "Guardado v1 histórico válido");
             apply.Invoke(session, new object[] { legacy });
-            Check(session.CraftedUpgrades == 3 && diver.SafeDepth == 650 && session.Economy.Money == legacy.money, "Migrar mejoras y dinero v1 sin exigir recetas otra vez");
+            Check(session.CraftedUpgrades == 3 && diver.SafeDepth == 1100 && session.Economy.Money == legacy.money, "Migrar mejoras y dinero v1 sin exigir recetas otra vez");
             var partial = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(legacy));
             partial.treasures = new[] { config.zones[0].id };
             for (int i = 1; i < partial.puzzles.Length; i++) { partial.puzzles[i].solved = false; partial.puzzles[i].turns = (int[])config.zones[i].stonePuzzle.startingTurns.Clone(); }

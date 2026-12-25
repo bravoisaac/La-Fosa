@@ -66,7 +66,7 @@ namespace LaFosa
                 foreach (int branch in new[] {1,-1})
                 {
                     int blockedAt = 0;
-                    for (int m = direction > 0 ? 86 : 648; direction > 0 ? m < 648 : m > 86; m += direction)
+                    for (int m = direction > 0 ? 86 : 1098; direction > 0 ? m < 1098 : m > 86; m += direction)
                     {
                         Vector3 start = DeepTrenchProfile.Route(m,branch);
                         Vector3 delta = DeepTrenchProfile.Route(m+direction,branch)-start;
@@ -76,10 +76,10 @@ namespace LaFosa
                             blockedAt = m; break;
                         }
                     }
-                    Check(blockedAt == 0, (direction > 0 ? "Descenso" : "Ascenso") + " por ramal " + branch + " entre 86 y 648 m. Bloqueo " + blockedAt);
+                    Check(blockedAt == 0, (direction > 0 ? "Descenso" : "Ascenso") + " por ramal " + branch + " entre 86 y 1098 m. Bloqueo " + blockedAt);
                 }
-                Check(Physics.Raycast(DeepTrenchProfile.Route(91),Vector3.down,60), "Bóveda interrumpe el descenso recto");
-                Check(session.Config.ReturnAir(650,650,6)*2.4f < session.Config.zones.Last().unlockedOxygen, "Aire para ida y vuelta por las curvas");
+                Check(Physics.Raycast(DeepTrenchProfile.Route(91),Vector3.down,90), "Bóveda interrumpe el descenso recto");
+                Check(session.Config.ReturnAir(1100,1100,6)*2.4f < session.Config.zones.Last().unlockedOxygen, "Aire para ida y vuelta por las curvas");
                 var reefs = FindObjectsByType<MarineLife>(FindObjectsSortMode.None);
                 Check(reefs.Length == 8, "Ocho hábitats marinos");
                 Check(reefs.All(r => r.GetComponentsInChildren<MeshFilter>().Length == 25 &&
@@ -87,24 +87,121 @@ namespace LaFosa
                     r.GetComponentInChildren<Light>() != null), "Jardines, peces, medusas e iluminación en cada hábitat");
                 var atlasHud = FindFirstObjectByType<DiveHUD>();
                 Check(atlasHud.AtlasLayer(0) == 0 && atlasHud.AtlasLayer(1) == 1, "Costa y primera inmersión");
-                int layer = 2;
-                foreach (var band in session.Config.pressureBands)
+                for(int i=0;i<5;i++)
                 {
-                    Check(atlasHud.AtlasLayer(band.depth - .1f) == layer - 1 && atlasHud.AtlasLayer(band.depth) == layer, "Tramo del atlas a " + band.depth);
-                    atlasHud.FocusLayer(layer++);
+                    float bridge=DeepTrenchProfile.Bridges[i];
+                    Check(atlasHud.AtlasLayer(bridge)==i+1,"Cámara del atlas a "+bridge);
+                    float crossing=DeepTrenchProfile.CrossingStart(i);
+                    Vector3 before=DeepTrenchProfile.Route(crossing);
+                    Vector3 after=DeepTrenchProfile.Route(crossing+20);
+                    Check((after.x-before.x)*(i%2==0?-1:1)>55 && Physics.Raycast(before,Vector3.down,140),"Cruce obligatorio "+i);
+                    Check((DiveHUD.ChartPoint(crossing+20,after.x).x-DiveHUD.ChartPoint(crossing,before.x).x)*(after.x-before.x)>0,"Dirección en el atlas "+i);
+                    atlasHud.FocusLayer(i+1);
                 }
+                Check(atlasHud.AtlasLayer(1092)==6 && Mathf.Abs(DeepTrenchProfile.Route(1092).x)<.1f,"Regreso central al Corazón");
                 atlasHud.FocusLayer(-1);
                 session.ToggleAtlas();
                 Check(!session.Blocked && Time.timeScale == 1, "Cerrar atlas reanuda la partida");
+                Check(session.Config.zones.Last().unlockedDepth >= 1100, "Traje preparado para la cámara final");
+                foreach(float stop in GameSession.DescentStops)
+                {
+                    if(stop<100) continue;
+                    Vector3 arrival=DeepTrenchProfile.Route(stop);
+                    Check(!Physics.CheckCapsule(arrival,arrival+Vector3.down*1.3f,.45f,~0,QueryTriggerInteraction.Ignore),"Descensor libre a "+stop);
+                }
+                Check(atlasHud.harborView && atlasHud.harborView.IsCreated(),"Vista de inicio disponible");
+                foreach(var counter in FindObjectsByType<ShopCounter>(FindObjectsSortMode.None))
+                {
+                    Vector3 approach=counter.transform.position+Vector3.forward*2.1f;
+                    approach.y=4.7f;
+                    Check(Physics.Raycast(approach,Vector3.back,out var hit,3) && hit.collider.GetComponent<ShopCounter>()==counter,"Acceso al mostrador "+counter.shop);
+                }
+                Check(!Physics.SphereCast(new Vector3(0,4.7f,-21),.32f,Vector3.forward,out _,10),"Salida de la plaza a la playa");
+                Check(!Physics.SphereCast(new Vector3(0,4.7f,-23),.32f,Vector3.back,out _,22),"Paso hasta la torre");
+                Check(!Physics.SphereCastAll(new Vector3(0,-1,76),.5f,Vector3.down,89,~0,QueryTriggerInteraction.Ignore).Any(h=>h.collider.GetComponentInParent<FishAgent>()==null),"Entrada de buceo despejada");
+                if (Array.IndexOf(args,"--port-preview")>=0)
+                {
+                    diver.Upgrade(1100,2200);
+                    var pano=atlasHud.harborView;
+                    Check(pano && pano.IsCreated(),"Panorámica del menú");
+                    var oldTarget=RenderTexture.active;
+                    RenderTexture.active=pano;
+                    var picture=new Texture2D(1600,900,TextureFormat.RGB24,false);
+                    picture.ReadPixels(new Rect(0,0,1600,900),0,0);picture.Apply();
+                    File.WriteAllBytes(Path.Combine(output,"port-menu.png"),picture.EncodeToPNG());
+                    RenderTexture.active=oldTarget; Destroy(picture);
+                    Vector3[] points={session.Config.spawn,new Vector3(0,3.3f,-13),new Vector3(0,-66,71),new Vector3(-13,10,24)};
+                    Vector3[] aim={new Vector3(0,4,3),new Vector3(0,5,-36),new Vector3(0,-88,76),new Vector3(1,3,-16)};
+                    for(int i=0;i<points.Length;i++)
+                    {
+                        Teleport(diver,points[i]); diver.LookAt(aim[i]);
+                        yield return new WaitForSecondsRealtime(.35f);
+                        Capture(diver.View,"port-"+i+".png");
+                    }
+                    File.WriteAllText(resultPath,failed?"FAILED":"CAPTURED");
+                    Application.Quit();yield break;
+                }
+                if (Array.IndexOf(args,"--crossing-preview")>=0)
+                {
+                    diver.Upgrade(1100,2200);
+                    for(int i=0;i<6;i++)
+                    {
+                        float level=DeepTrenchProfile.CrossingStart(i);
+                        var origin=DeepTrenchProfile.Route(level);
+                        Teleport(diver,origin+Vector3.up*3);
+                        diver.LookAt(DeepTrenchProfile.Route(level+15));
+                        yield return new WaitForSecondsRealtime(.25f);
+                        Capture(diver.View,"crossing-"+i+".png");
+                    }
+                    File.WriteAllText(resultPath,failed?"FAILED":"CAPTURED");
+                    Application.Quit();yield break;
+                }
+                if (Array.IndexOf(args, "--height-preview") >= 0)
+                {
+                    diver.Upgrade(1100,2200);
+                    foreach(int level in new[]{164,340,540,756,976,1092})
+                    {
+                        var c=DeepTrenchProfile.Center(level);
+                        var p=new Vector3(c.x,-level,c.y);
+                        Teleport(diver,p+(level==1092?new Vector3(7,12,-16):new Vector3(9,42,-10)));
+                        diver.LookAt(p+(level==1092?Vector3.zero:new Vector3(0,0,20)));
+                        yield return new WaitForSecondsRealtime(.25f);
+                        Capture(diver.View,"height-"+level+".png");
+                    }
+                    File.WriteAllText(resultPath,failed?"FAILED":"CAPTURED");
+                    Application.Quit(); yield break;
+                }
+                if (Array.IndexOf(args, "--sites-preview") >= 0)
+                {
+                    diver.Upgrade(1100,2200);
+                    for(int i=0;i<5;i++)
+                    {
+                        var p=TrenchSites.Point(i);
+                        var side=Vector3.right*TrenchSites.Side(i);
+                        Teleport(diver,p-side*10);
+                        diver.LookAt(p);
+                        yield return new WaitForSecondsRealtime(.25f);
+                        Capture(diver.View,"site-"+i+".png");
+                        Check(!Physics.SphereCast(p-side*10,.65f,side,out _,10),"Entrada libre al lugar "+i);
+                        Teleport(diver,p);
+                        session.DiscoverSites();
+                        Check(session.VisitedSite(i),"Registro de lugar "+i);
+                    }
+                    Check(session.SiteCount==5 && session.CaptureSave().siteFlags==31,"Atlas completo en guardado");
+                    session.ReturnToMenu();
+                    Check(session.ContinueGame() && session.SiteCount==5,"Cinco lugares tras volver al menú y cargar");
+                    File.WriteAllText(resultPath,failed?"FAILED":"CAPTURED");
+                    Application.Quit(); yield break;
+                }
                 if (Array.IndexOf(args, "--reef-preview") >= 0)
                 {
-                    diver.Upgrade(650,1400);
-                    foreach (int level in new[] {132,240,356,480,600,642})
+                    diver.Upgrade(1100,2200);
+                    foreach (int level in new[] {164,340,540,756,976,1092})
                     {
                         var c = DeepTrenchProfile.Center(level);
                         var origin = new Vector3(c.x,-level,c.y);
-                        Teleport(diver, origin + (level == 642 ? new Vector3(6,2,-14) : new Vector3(13,16,-13)));
-                        diver.LookAt(origin + Vector3.up * (level == 642 ? -2 : 10));
+                        Teleport(diver, origin + (level == 1092 ? new Vector3(6,2,-14) : new Vector3(13,16,-13)));
+                        diver.LookAt(origin + Vector3.up * (level == 1092 ? -2 : 10));
                         yield return new WaitForSecondsRealtime(.3f);
                         Capture(diver.View,"reef-"+level+".png");
                     }

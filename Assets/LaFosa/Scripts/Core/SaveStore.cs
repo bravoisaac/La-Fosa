@@ -37,6 +37,7 @@ namespace LaFosa
         public int[] automaticFish;
         public float[] fishingProgress;
         public float exploredDepth;
+        public int siteFlags;
     }
 
     // The envelope detects truncated/edited data before any live state is changed.

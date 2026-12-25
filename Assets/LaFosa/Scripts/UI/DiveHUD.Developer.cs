@@ -26,9 +26,9 @@ namespace LaFosa
             Text("Inicio y minería reinician la prueba. Equipo conserva el progreso.", 355, 431, 880, 20, 12, Muted);
             if (Button("INICIO SIN EQUIPO", 355, 454, 280, 36)) session.DeveloperPrepareScenario(DeveloperScenario.FirstExpedition);
             if (Button("PRIMERA MINERÍA", 655, 454, 280, 36)) session.DeveloperPrepareScenario(DeveloperScenario.FirstMining);
-            if (Button("EQUIPO PARA 650 m", 955, 454, 280, 36)) session.DeveloperEquip();
+            if (Button("EQUIPO PARA 1100 m", 955, 454, 280, 36)) session.DeveloperEquip();
             Text("IR A UNA ZONA · conserva colisiones y recetas", 355, 497, 880, 24, 15, Mint);
-            float[] depths = { 0, 24, 52, 87, 150, 280, 420, 560, 620 };
+            float[] depths = { 0, 24, 52, 87, 164, 340, 540, 756, 976 };
             for (int i = 0; i < depths.Length; i++)
             {
                 float x = 355 + (i % 3) * 300, y = 531 + (i / 3) * 49;

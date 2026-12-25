@@ -4,7 +4,7 @@ Prototipo original en **Unity 6.3 LTS (6000.3.26f1)**. Exploración low poly en 
 
 Dirección del proyecto: [contexto de diseño para Codex](Docs/CONTEXTO_JUEGO.md) y [plan de mejora por etapas](Docs/PLAN_MEJORAS.md). Para continuar el desarrollo, empezar por **Reanudar aquí**, al inicio del plan: contiene objetivo, pasos marcados, evidencia y pendiente inmediato. Estos documentos distinguen la visión futura de las funciones implementadas que se describen aquí.
 
-El objetivo del descenso es alcanzar el Corazón de la Fosa, en la cámara del fondo de 650 m. Entra por la abertura de 88 m. Los puentes de 132, 240, 356, 480 y 600 m dividen el paso en dos. Sigue las luces turquesa o ámbar y cambia de ramal cuando vuelvan a juntarse. Usa C o Ctrl para bajar, WASD para rodear las bóvedas y Espacio para subir. La reserva de aire estima el regreso por las balizas. La ilustración de M es orientativa y la sección estática de Docs/Mapa corresponde al terreno anterior.
+El objetivo del descenso es alcanzar el Corazón de la Fosa, en la cámara del fondo de 1100 m. Entra por la abertura de 88 m. Los puentes de 164, 340, 540, 756 y 976 m dividen el paso en dos. Sigue las luces turquesa o ámbar. Los pozos alternan oeste, este, oeste, este y oeste. El último cruce vuelve al centro. M permite alternar el atlas con la ruta roja y la ilustración limpia. Usa C o Ctrl para bajar, WASD para rodear las bóvedas y Espacio para subir. La reserva de aire estima el regreso por las balizas. La ilustración de M es orientativa y la sección estática de Docs/Mapa corresponde al terreno anterior.
 
 ## Ciudad, comercios y obras
 
@@ -58,9 +58,9 @@ La ruta principal para las entregas es `Builds/Windows/La Fosa.exe`. Compila con
 
 ## Modo Develop
 
-Durante una partida, **F2** guarda primero tu progreso normal y abre una sesión temporal de pruebas. También se puede entrar desde pausa. **F1** abre/cierra el panel: aire y salud fijos, velocidad ×3 con colisiones, recarga, $1000 de prueba, herramientas/equipo para 650 m, +10 de cada mineral de prueba y transporte a playa o distintas profundidades.
+Durante una partida, **F2** guarda primero tu progreso normal y abre una sesión temporal de pruebas. También se puede entrar desde pausa. **F1** abre/cierra el panel: aire y salud fijos, velocidad ×3 con colisiones, recarga, $1000 de prueba, herramientas/equipo para 1100 m, +10 de cada mineral de prueba y transporte a playa o distintas profundidades.
 
-Para repetir mecánicas, **Inicio sin equipo** reinicia la prueba en la playa con manos, sin dinero y mochila vacía. **Primera minería** prepara el pico junto a las vetas de cobre. Ambos reinician mejoras y recursos de la prueba, apagan aire fijo/velocidad extra y mantienen abierto el panel; pulsa F2 para probar como Jugador. Reemplazan los cambios de la prueba actual, conservando tu partida normal. **Equipo para 650 m** mejora el equipo temporal sin reiniciar el progreso. Los escenarios no reinician toda la simulación de fauna.
+Para repetir mecánicas, **Inicio sin equipo** reinicia la prueba en la playa con manos, sin dinero y mochila vacía. **Primera minería** prepara el pico junto a las vetas de cobre. Ambos reinician mejoras y recursos de la prueba, apagan aire fijo/velocidad extra y mantienen abierto el panel; pulsa F2 para probar como Jugador. Reemplazan los cambios de la prueba actual, conservando tu partida normal. **Equipo para 1100 m** mejora el equipo temporal sin reiniciar el progreso. Los escenarios no reinician toda la simulación de fauna.
 
 **F2** alterna Develop y Jugador manteniendo la posición, el equipo y los cambios de la prueba. En Jugador se desactivan los privilegios: vuelve el consumo de aire, el daño y la velocidad normal. La etiqueta superior recuerda que la sesión sigue **sin guardar**. Para recuperar tu partida, pulsa **Terminar pruebas** en el panel: se restauran dinero, inventario, minerales, mejoras, equipo y vehículos anteriores y vuelves a la playa. Volver al menú también termina las pruebas. Cerrar el juego descarta los cambios temporales; no se escriben sobre la partida ni su respaldo. Los informes de expedición se interrumpen durante las pruebas.
 
@@ -78,7 +78,7 @@ En Marea · Buceo, abre **FABRICAR EQUIPO**. Dinero y minerales permiten crear t
 |---|---|---|
 | Traje reforzado | $120 + 8 cobre | 64 m / 155 u de aire |
 | Equipo presurizado | $300 + 6 cobre + 12 hierro | 100 m / 200 u |
-| Traje abisal | $650 + 8 hierro + 16 cristal abisal | 650 m / 1400 u |
+| Traje abisal | $650 + 8 hierro + 16 cristal abisal | 1100 m / 2200 u |
 
 La bombona suma su reserva adicional. Una fabricación fallida no consume dinero ni materiales; no se puede volver a pagar una mejora obtenida. [Reglas y configuración económica](Docs/ECONOMIA_CRAFTING.md).
 
@@ -125,7 +125,7 @@ Desde el puesto de conducción, **B → REPONER AIRE Y SALUD** prepara la inmers
 - `WorldBuilder.Minerals` crea depósitos con IDs estables; `MineralDeposit` controla extracción, visibilidad, agotamiento y regeneración. `Economy.Crafting` e `Inventory.TryConsume` aplican costes completos.
 - `DiveHUD.Shop` presenta TIENDA/FABRICAR. `GameSession.Expedition` deriva el cuaderno de economía, recursos y equipo, sin marcador proyectado.
 - `GameSession.Persistence`, `GameSession.SaveValidation` y `SaveStore`: guardado v2, lectura v1, validación y respaldo. No renombrar IDs sin migración. Las definiciones antiguas de puzles se conservan para validar partidas v1; no generan contenido jugable.
-- `DeepTrenchProfile`, `WorldBuilder.DeepTrench` y `WorldBuilder.Descents`: cavidad a 650 m, malla con colisión y señales sin bloqueo. `GameConfig.pressureBands` controla cinco umbrales de gasto; `pressureOxygenMultiplier` controla el sobrecoste fuera del equipo. El terreno superficial no representa techos o paredes de la cavidad.
+- `DeepTrenchProfile`, `WorldBuilder.DeepTrench` y `WorldBuilder.Descents`: cavidad a 1100 m, malla con colisión y señales sin bloqueo. `GameConfig.pressureBands` controla cinco umbrales de gasto; `pressureOxygenMultiplier` controla el sobrecoste fuera del equipo. El terreno superficial no representa techos o paredes de la cavidad.
 - `WorldBuilder.City`, `InfrastructureView`, `CityInteraction`, `GameSession.City` y `Economy.City`: comercios separados, obras, producción y viajes. `CityProgressionSetup` define materiales y precios.
 - `WorldBuilder.Shop` y `SurfaceVehicle`: tienda, embarcaciones, conducción y amarre. `GameSession.Cargo` y `DiveHUD.Cargo`: bodega de 24 espacios y transferencias atómicas con `Inventory.TryTransferTo`. `GameSession.BoatRecovery` ofrece recuperación en astillero; `SurfaceVehicle` comprueba llegada y mueve la misma lancha.
 - `FishAgent` y `HarpoonGun`: fauna, comportamiento y captura. `ItemDefinition.salePrice` define el valor de cada especie.

@@ -44,7 +44,7 @@ namespace LaFosa.Editor
                     go.GetComponent<Renderer>().sharedMaterial = fontMaterial;
                 }
                 Color mint = new Color(.4f, .95f, .85f);
-                Label("LA FOSA / 650 m", new Vector3(-130, 42, -40), 1.15f, Color.white);
+                Label("LA FOSA / 1100 m", new Vector3(-130, 42, -40), 1.15f, Color.white);
                 Label("Sección estática de la geometría · sin jugar", new Vector3(-130, 24, -40), .75f, mint);
                 Label("Ancho visual ×1,6 / profundidad a escala", new Vector3(-130, 12, -40), .65f, Color.gray);
                 // Existing upper approach: sample the terrain function along the cave axis.
@@ -67,11 +67,11 @@ namespace LaFosa.Editor
                     Label("N" + config.PressureLevel(band.depth) + "   " + band.depth + " m   /   aire ×" + band.airMultiplier.ToString("0.##"),
                         new Vector3(-130, -band.depth + 9, -40), .9f, Color.white);
                 }
-                Label("Líneas = presión. No hay suelos ni puertas entre niveles.", new Vector3(-130, -676, -40), .7f, mint);
-                Label("Cámara inferior / 650 m · balance de aire provisional", new Vector3(-130, -690, -40), .7f, Color.white);
-                preview.camera.orthographic = true; preview.camera.orthographicSize = 380;
+                Label("Líneas = presión. No hay suelos ni puertas entre niveles.", new Vector3(-130, -1126, -40), .7f, mint);
+                Label("Cámara inferior / 1100 m · balance de aire provisional", new Vector3(-130, -1140, -40), .7f, Color.white);
+                preview.camera.orthographic = true; preview.camera.orthographicSize = 610;
                 preview.camera.nearClipPlane = .1f; preview.camera.farClipPlane = 1400;
-                preview.camera.transform.SetPositionAndRotation(new Vector3(0, -325, -900), Quaternion.identity);
+                preview.camera.transform.SetPositionAndRotation(new Vector3(0, -550, -900), Quaternion.identity);
                 preview.camera.clearFlags = CameraClearFlags.SolidColor; preview.camera.backgroundColor = new Color(.025f, .045f, .07f);
                 preview.ambientColor = new Color(.7f, .7f, .7f);
                 preview.lights[0].intensity = 1.2f; preview.lights[0].transform.rotation = Quaternion.Euler(25, 150, 0);

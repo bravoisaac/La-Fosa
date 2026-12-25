@@ -144,7 +144,7 @@ namespace LaFosa
             treasures = new string[0], equipmentUpgrades = claimedZones.OrderBy(id => id).ToArray(), discoveredZones = discoveredZones.OrderBy(id => id).ToArray(),
             collectedPickups = pickups.Where(p => !p.gameObject.activeSelf).Select(p => p.id).ToArray(),
             puzzles = new SavedPuzzle[0], minerals = mineralDeposits.Select(p => new SavedMineral { id = p.id, readyAtUtcTicks = p.ReadyAtUtcTicks }).ToArray(),
-            vehicles = CaptureVehicles(), infrastructureLevel = InfrastructureLevel, exploredDepth = ExploredDepth,
+            vehicles = CaptureVehicles(), infrastructureLevel = InfrastructureLevel, exploredDepth = ExploredDepth, siteFlags = SiteFlags,
             automaticFish = (int[])automaticFish.Clone(), fishingProgress = (float[])fishingProgress.Clone()
         };
         public void MarkSaveDirty() { if (!restoring && !Intro) saveDirty = true; }
@@ -169,6 +169,7 @@ namespace LaFosa
             if (!Blocked)
             {
                 AdvanceCity(Time.deltaTime);
+                DiscoverSites();
                 foreach (var zone in Config.zones)
                     if (Vector3.Distance(Diver.transform.position, zone.stationPosition) < 18 && discoveredZones.Add(zone.id)) saveDirty = true;
                 if (wasUnderwater && !Diver.Underwater) saveDirty = true;

@@ -39,7 +39,7 @@ namespace LaFosa
                 Shape("Banco de plaza", PrimitiveType.Cube, new Vector3(x, 3.6f, -37), new Vector3(1, .18f, 3), wood);
                 Shape("Respaldo de banco", PrimitiveType.Cube, new Vector3(x + Mathf.Sign(x) * .45f, 4.1f, -37), new Vector3(.12f, .8f, 3), wood);
             }
-            Label("CALETA BRUMA\nPESCA ←  PLAZA  → MINERÍA\nBUCEO Y ASTILLERO AL FONDO", new Vector3(0, 6, -14), .14f, new Color(.98f, .83f, .48f));
+            BuildHarbor();
         }
         void BuildCityShop(ShopKind shop, Vector3 position, Color color, string service)
         {
@@ -60,7 +60,7 @@ namespace LaFosa
             counter.AddComponent<ShopCounter>().shop = shop;
             Shape("Vendedor", PrimitiveType.Capsule, new Vector3(0, 1.4f, 1.8f), new Vector3(.65f, .85f, .65f), wood, false, building.transform);
             Shape("Rostro", PrimitiveType.Sphere, new Vector3(0, 2.4f, 1.8f), Vector3.one * .55f, pale, false, building.transform);
-            Label(CityShops.Name(shop), position + new Vector3(0, 3.5f, 4), .17f, Color.white);
+
             Label("E · " + service, position + new Vector3(0, 2.55f, 4), .1f, new Color(1, .85f, .5f));
             for (int i = 0; i < 3; i++)
             {

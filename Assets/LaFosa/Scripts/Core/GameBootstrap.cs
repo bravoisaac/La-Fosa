@@ -11,6 +11,14 @@ namespace LaFosa
             if (Session != null) return;
             if (config == null || config.zones == null || config.zones.Length == 0)
             { Debug.LogError("La Fosa necesita una configuración y al menos una zona."); return; }
+            // Upgrade the serialized configuration in older Windows builds.
+            var suit = config.zones[config.zones.Length-1];
+            if (suit.unlockedDepth == 650)
+            {
+                suit.unlockedDepth = DeepTrenchProfile.BottomDepth;
+                suit.unlockedOxygen = 2200;
+                config.pressureBands = GameConfig.DefaultBands();
+            }
             Session = gameObject.AddComponent<GameSession>(); Session.Initialize(config);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = .0035f; RenderSettings.fogColor = new Color(.64f, .79f, .81f);

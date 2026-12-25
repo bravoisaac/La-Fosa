@@ -26,15 +26,15 @@ namespace LaFosa
                 }
                 if (Vector3.Dot(Vector3.Cross(b - a, c - a), normal) < 0) { var swap = b; b = c; c = swap; }
                 float depth = -(a.y + b.y + c.y) / 3;
-                Color color = depth < 150 ? new Color(.16f,.52f,.46f) :
-                    depth < 280 ? new Color(.48f,.53f,.49f) :
-                    depth < 420 ? new Color(.32f,.23f,.56f) :
-                    depth < 560 ? new Color(.18f,.39f,.43f) :
-                    depth < 614 ? new Color(.42f,.19f,.12f) : new Color(.08f,.42f,.45f);
+                Color color = depth < 260 ? new Color(.16f,.52f,.46f) :
+                    depth < 460 ? new Color(.48f,.53f,.49f) :
+                    depth < 680 ? new Color(.32f,.23f,.56f) :
+                    depth < 900 ? new Color(.18f,.39f,.43f) :
+                    depth < 1010 ? new Color(.42f,.19f,.12f) : new Color(.08f,.42f,.45f);
                 float shimmer = Mathf.Sin(a.x*.24f + Mathf.Sin(a.z*.31f) + depth*.16f);
                 color *= 1.18f + .25f * shimmer;
                 if (!wall) color *= .84f;
-                if (section && !wall && depth < 600) color = new Color(.065f, .12f, .15f);
+                if (section && !wall && depth < 1000) color = new Color(.065f, .12f, .15f);
                 color *= .9f + .1f * Mathf.Sin(a.x * .7f + a.y * .13f);
                 int index = vertices.Count;
                 vertices.Add(a); vertices.Add(b); vertices.Add(c);
@@ -66,10 +66,10 @@ namespace LaFosa
                 Vector3 Rim(float z, int side)
                 {
                     float angle = side * Mathf.PI / 8;
-                    float r = (depth < 150 ? 6 : 9) + .55f * Mathf.Sin(side * 3 + z);
+                    float r = (depth < 260 ? 6 : 9) + .55f * Mathf.Sin(side * 3 + z);
                     return Spine(z) + new Vector3(r * Mathf.Cos(angle), 7 * Mathf.Sin(angle), 0);
                 }
-                for (int z = -80; z < 80; z += 4)
+                for (int z = -96; z < 96; z += 4)
                     for (int i = 0; i < 16; i++)
                     {
                         var a = Rim(z,i); var b = Rim(z,i+1);
@@ -85,22 +85,43 @@ namespace LaFosa
         public void BuildDeepTrench()
         {
             var mesh = CreateDeepTrenchMesh();
-            var cavity = new GameObject("Fosa profunda · 88 a 650 m"); cavity.transform.SetParent(root, false);
+            var cavity = new GameObject("Fosa profunda · 88 a 1100 m"); cavity.transform.SetParent(root, false);
             cavity.AddComponent<MeshFilter>().sharedMesh = mesh;
             cavity.AddComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("LaFosa/Faceted"));
             cavity.AddComponent<MeshCollider>().sharedMesh = mesh;
             MarineLife.Populate(cavity.transform);
+            BuildTrenchSites();
             var mint = Mat("Ruta de descenso", new Color(.17f,1,.81f), true);
             var amber = Mat("Paso alternativo", new Color(1,.59f,.14f), true);
-            for (int depth = 84; depth <= 648; depth += 4)
+            for (int depth = 84; depth <= 1098; depth++)
             {
                 var main = DeepTrenchProfile.Route(depth);
                 var other = DeepTrenchProfile.Route(depth,-1);
+                if (depth%4!=0 && Vector3.Distance(main,DeepTrenchProfile.Route(depth-1)) < 2) continue;
                 Shape("Baliza de descenso", PrimitiveType.Sphere, main, Vector3.one * .34f, mint, false);
                 if (Vector3.Distance(main,other) > 1)
                     Shape("Baliza del ramal", PrimitiveType.Sphere, other, Vector3.one * .34f, amber, false);
             }
-            Label("META   /   CORAZÓN DE LA FOSA   650 m\nSigue las luces turquesa o ámbar", DeepTrenchProfile.Route(89) + Vector3.right * 2, .12f, Color.white);
+            for(int i=0;i<6;i++)
+            {
+                float start=DeepTrenchProfile.CrossingStart(i);
+                var entry=DeepTrenchProfile.Route(start);
+                var exit=DeepTrenchProfile.Route(start+20);
+                string heading=exit.x<entry.x?"OESTE":"ESTE";
+                Label((i==5?"CORAZÓN":"SIGUIENTE POZO")+"   /   "+heading+"\n"+Mathf.Abs(exit.x-entry.x)+" m",entry+Vector3.forward*3,.16f,Color.white);
+                if(i<5)
+                {
+                    // Four crystal tips frame the opening without blocking the passage.
+                    var mouth=DeepTrenchProfile.Route(DeepTrenchProfile.Floors[i+2]);
+                    for(int j=0;j<4;j++)
+                    {
+                        Vector3 side=Quaternion.Euler(0,90*j,0)*Vector3.forward;
+                        Rock("Borde del pozo",mouth+side*7,new Vector3(.42f,1.8f,.42f),mint,false);
+                    }
+                }
+                if(i<5) Label("BAJADA   /   "+(i+1)+" DE 5",exit+Vector3.forward*3,.16f,Color.white);
+            }
+            Label("META   /   CORAZÓN DE LA FOSA   1100 m\nSigue las luces turquesa o ámbar", DeepTrenchProfile.Route(89) + Vector3.right * 2, .12f, Color.white);
             string[] names = {"PASO DE LOS JARDINES", "CATEDRAL DE LAS MAREAS", "BOSQUE DE LUZ", "ARCHIVO HUNDIDO", "FRACTURA TERMAL"};
             var stone = Mat("Piedra tallada", new Color(.34f,.45f,.48f));
             var lilac = Mat("Esporas", new Color(.77f,.34f,1),true);
@@ -110,7 +131,7 @@ namespace LaFosa
                 float depth = DeepTrenchProfile.Bridges[i];
                 var c = DeepTrenchProfile.Center(depth);
                 var top = new Vector3(c.x, 7-depth, c.y);
-                Label(names[i] + "\nDOS PASOS · SE UNEN MÁS ABAJO", top + Vector3.up * 7, .29f, Color.white);
+                Label(names[i] + "\nCRUZA HASTA EL POZO LATERAL", top + Vector3.up * 7, .29f, Color.white);
                 for (int j = -3; j <= 3; j++)
                 {
                     var p = top + new Vector3(j%2 == 0 ? -3 : 3, -2, j * 3);
@@ -132,7 +153,7 @@ namespace LaFosa
                     }
                 }
             }
-            var heart = new Vector3(0,-644,82);
+            var heart = new Vector3(0,-1094,82);
             for (int i=0; i<24; i++)
             {
                 float a = i * Mathf.PI / 12;
@@ -140,7 +161,7 @@ namespace LaFosa
                     new Vector3(.7f,1.36f,.75f), i%3==0 ? mint : stone).transform.Rotate(0,0,15*i);
             }
             Shape("Núcleo", PrimitiveType.Sphere, heart, Vector3.one*2, mint, false);
-            Label("CORAZÓN DE LA FOSA\nFONDO   /   650 m", heart + Vector3.up*2.6f, .26f, Color.white);
+            Label("CORAZÓN DE LA FOSA\nFONDO   /   1100 m", heart + Vector3.up*2.6f, .26f, Color.white);
             foreach (var band in config.pressureBands)
             {
                 var point = DeepTrenchProfile.Route(band.depth) + Vector3.right * 2;

@@ -4,30 +4,57 @@ namespace LaFosa
 {
     public sealed partial class DiveHUD
     {
-        Texture2D atlas;
+        Texture2D atlas, markedAtlas;
+        bool showRoute = true;
         float atlasZoom = 1;
         Vector2 atlasOffset;
-
-        internal bool AtlasReady => atlas && atlas.width > 2 && atlas.height > 2;
-        bool atlasLoaded;
-        void OnDestroy() { if (atlas) Destroy(atlas); }
-
+        internal bool AtlasReady => atlas && markedAtlas && atlas.width == markedAtlas.width && atlas.height == markedAtlas.height;
+        void OnDestroy()
+        {
+            if(harborView) { harborView.Release(); Destroy(harborView); }
+            if (atlas) Destroy(atlas);
+            if (markedAtlas) Destroy(markedAtlas);
+        }
+        static Texture2D ReadMap(string file)
+        {
+            string path = System.IO.Path.Combine(Application.streamingAssetsPath,file);
+            if (!System.IO.File.Exists(path)) return null;
+            var texture = new Texture2D(2,2,TextureFormat.RGBA32,true);
+            if (texture.LoadImage(System.IO.File.ReadAllBytes(path),true)) return texture;
+            Destroy(texture);
+            return null;
+        }
         internal void LoadAtlas()
         {
             FocusLayer(-1);
-            if (!atlasLoaded)
-            {
-                atlasLoaded = true;
-                var path = System.IO.Path.Combine(Application.streamingAssetsPath, "AtlasFosa.png");
-                if (System.IO.File.Exists(path))
-                {
-                    var texture = new Texture2D(2, 2, TextureFormat.RGBA32, true);
-                    if (texture.LoadImage(System.IO.File.ReadAllBytes(path), true)) atlas = texture;
-                    else Destroy(texture);
-                }
-            }
+            if (!atlas) atlas=ReadMap("AtlasFosa.png");
+            if (!markedAtlas) markedAtlas=ReadMap("RutaFosa.png");
         }
-
+        // Waypoints in the supplied 1024 x 1536 drawing, independent of pressure thresholds.
+        static float[] Floors => DeepTrenchProfile.Floors;
+        static readonly Vector2[] Starts = {
+            new Vector2(511,410),new Vector2(190,525),new Vector2(840,680),
+            new Vector2(165,907),new Vector2(829,993),new Vector2(141,1244)
+        };
+        static readonly Vector2[] Ends = {
+            new Vector2(181,392),new Vector2(827,491),new Vector2(154,704),
+            new Vector2(825,856),new Vector2(113,1030),new Vector2(487,1295)
+        };
+        internal static Vector2 ChartPoint(float depth,float worldX)
+        {
+            Vector2 prev=new Vector2(507,234);
+            float last=0;
+            for(int i=0;i<Starts.Length;i++)
+            {
+                float start=DeepTrenchProfile.CrossingStart(i);
+                float across=Mathf.InverseLerp(DeepTrenchProfile.Exits[i],DeepTrenchProfile.Exits[i+1],worldX);
+                if(depth<start-8) return Vector2.Lerp(prev,Starts[i],Mathf.InverseLerp(last,start-8,depth));
+                if(depth<start+60 && depth<Floors[i+2])
+                    return Vector2.Lerp(Starts[i],Ends[i],across);
+                prev=Ends[i]; last=start+60;
+            }
+            return prev;
+        }
         static readonly string[] AtlasNames = {
             "Costa del Umbral", "Jardines Sumergidos", "Catedral de las Mareas",
             "Bosque de Luz", "Archivo Hundido", "Fractura Termal", "Corazón de la Fosa"
@@ -37,8 +64,13 @@ namespace LaFosa
         static readonly Rect AtlasView = new Rect(460, 12, 1128, 876);
         int selectedLayer = -1;
 
-        internal int AtlasLayer(float depth) => depth <= .15f ? 0 : Mathf.Min(6, 1 + session.Config.PressureLevel(depth));
-        float LayerDepth(int i) => i < 2 ? 0 : i >= 7 ? DeepTrenchProfile.BottomDepth : session.Config.pressureBands[i - 2].depth;
+        internal int AtlasLayer(float depth)
+        {
+            if(depth<=.15f) return 0;
+            for(int i=2;i<Floors.Length;i++) if(depth<Floors[i]) return i-1;
+            return 6;
+        }
+        float LayerDepth(int i) => Floors[i];
 
         internal void FocusLayer(int layer)
         {
@@ -70,7 +102,7 @@ namespace LaFosa
             Text($"Límite del equipo   {d.SafeDepth:0} m", 46, 131, 370, 27, 17, Muted);
             Text(d.NeedsAirReturn ? "Regresa a la superficie" : $"Consumo por presión   ×{d.PressureOxygenMultiplier:0.##}", 46, 158, 370, 28, 17, d.NeedsAirReturn ? Gold : Mint);
             if (Button("CENTRAR EN MI NIVEL", 46, 197, 370, 42)) FocusLayer(current);
-            Text("TRAMOS ORIENTATIVOS", 46, 257, 370, 24, 14, Gold);
+            Text($"LUGARES DESCUBIERTOS    {session.SiteCount} / 5", 46, 257, 370, 24, 14, Gold);
             for (int i = 0; i < AtlasNames.Length; i++)
             {
                 float y = 290 + i * 53;
@@ -79,14 +111,22 @@ namespace LaFosa
                 RectColor(46, y, 370, 48, hover || selectedLayer == i ? new Color(.13f,.32f,.35f) : new Color(.06f,.15f,.19f));
                 if (i == current) RectColor(46, y, 4, 48, Mint);
                 Text($"0{i+1}", 56, y, 32, 48, 15, Gold, TextAnchor.MiddleLeft);
-                Text(AtlasNames[i], 90, y, 215, 48, 17, current == i ? Mint : Color.white, TextAnchor.MiddleLeft);
+                Text(AtlasNames[i], 90, y, 215, i==0 || i==6 ? 48 : 26, 17, current == i ? Mint : Color.white, TextAnchor.MiddleLeft);
+                if (i>=1 && i<=5)
+                {
+                    int n=i-1;
+                    string hint=session.VisitedSite(n) ? TrenchSites.Names[n] : "Cuarzo rosa";
+                    string side=TrenchSites.Side(n)<0?"Oeste":"Este";
+                    Text($"{hint} · {side} · {DeepTrenchProfile.Bridges[n]} m",90,y+24,240,21,12,session.VisitedSite(n)?Mint:Gold);
+                }
                 Text(i == 0 ? "Superficie" : $"{LayerDepth(i):0}–{LayerDepth(i+1):0} m", 302, y, 104, 48, 15, Muted, TextAnchor.MiddleRight);
                 if (GUI.Button(row, GUIContent.none, GUIStyle.none)) FocusLayer(i);
             }
             if (Button("-", 46, 681, 60, 42)) ZoomAtlas(.75f, AtlasView.center);
             if (Button($"VER TODO    {atlasZoom:0.0}×", 114, 681, 234, 42)) FocusLayer(-1);
             if (Button("+", 356, 681, 60, 42)) ZoomAtlas(1.333f, AtlasView.center);
-            Text("Rueda para ampliar · Arrastra para mover\nDoble clic para ampliar o ver todo", 46, 736, 370, 60, 16, Muted, TextAnchor.MiddleCenter);
+            if (markedAtlas && Button(showRoute ? "OCULTAR RUTA" : "MOSTRAR RUTA",46,731,370,38)) showRoute=!showRoute;
+            Text("Rueda para ampliar · Arrastra para mover",46,774,370,30,15,Muted,TextAnchor.MiddleCenter);
             if (Button("VOLVER    [M / ESC]", 46, 812, 370, 44)) session.ToggleAtlas();
             if (!atlas)
             {
@@ -122,9 +162,17 @@ namespace LaFosa
             atlasOffset.y = Mathf.Clamp(atlasOffset.y, -dy, dy);
             GUI.BeginGroup(view);
             var map = new Rect((view.width - w) / 2 + atlasOffset.x, atlasOffset.y - dy, w, h);
-            GUI.DrawTexture(map, atlas);
+            GUI.DrawTexture(map, showRoute && markedAtlas ? markedAtlas : atlas);
             float t = current == 0 ? .5f : Mathf.InverseLerp(LayerDepth(current), LayerDepth(current+1), d.Depth);
             float level = map.y + h * Mathf.Lerp(LayerEdges[current], LayerEdges[current+1], t) / 1536f;
+            if(showRoute && markedAtlas)
+            {
+                var mark=ChartPoint(d.Depth,d.View.transform.position.x);
+                float px=map.x+map.width*mark.x/1024;
+                level=map.y+h*mark.y/1536;
+                RectColor(px-9,level-9,18,18,Ink);
+                RectColor(px-6,level-6,12,12,Mint);
+            }
             if (level >= 0 && level <= view.height)
             {
                 float end = Mathf.Min(view.width, map.xMax);

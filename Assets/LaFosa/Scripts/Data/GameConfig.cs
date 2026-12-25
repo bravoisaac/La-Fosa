@@ -16,10 +16,11 @@ namespace LaFosa
         public float initialSafeDepth = 34;
         [Min(1)] public float pressureOxygenMultiplier = 8;
         [Header("Umbrales de presión · no son barreras físicas")]
-        public DepthPressureBand[] pressureBands =
+        public DepthPressureBand[] pressureBands = DefaultBands();
+        public static DepthPressureBand[] DefaultBands() => new DepthPressureBand[]
         {
-            new DepthPressureBand(60, 1.25f), new DepthPressureBand(150, 1.6f),
-            new DepthPressureBand(280, 2.1f), new DepthPressureBand(420, 2.8f), new DepthPressureBand(560, 3.8f)
+            new DepthPressureBand(100, 1.25f), new DepthPressureBand(260, 1.6f),
+            new DepthPressureBand(460, 2.1f), new DepthPressureBand(680, 2.8f), new DepthPressureBand(900, 3.8f)
         };
         public int PressureLevel(float depth)
         {

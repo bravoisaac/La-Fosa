@@ -34,14 +34,14 @@ namespace LaFosa
         {
             if (Diver.NeedsAirReturn)
                 return new ExpeditionObjective(ExpeditionStep.Surface, "Recupera aire", "Sigue las luces hacia arriba con ESPACIO. Rodea las bóvedas. R te rescata conservando la mochila.", "", Vector3.zero);
-            if (Diver.Depth >= 644)
+            if (Diver.Depth >= 1094)
                 return new ExpeditionObjective(ExpeditionStep.Complete, "Corazón alcanzado", "Llegaste a la cámara del fondo. Recoge cristal y sigue las luces hacia la superficie.", "", Vector3.zero);
-            if (Diver.Depth >= 88 || (Complete && ExploredDepth < 644))
-                return new ExpeditionObjective(ExpeditionStep.Complete, "Desciende al Corazón", "Fondo a 650 m. Sigue las balizas turquesa o ámbar. Los pasos se reúnen bajo cada puente. Récord " + ExploredDepth.ToString("0") + " m.", "", Vector3.zero);
+            if (Diver.Depth >= 88 || (Complete && ExploredDepth < 1094))
+                return new ExpeditionObjective(ExpeditionStep.Complete, "Desciende al Corazón", "Fondo a 1100 m. Sigue las balizas turquesa o ámbar. Cruza de pared a pared. M muestra la ruta. Récord " + ExploredDepth.ToString("0") + " m.", "", Vector3.zero);
             if (Complete && InfrastructureLevel < Config.infrastructure.Length)
                 return new ExpeditionObjective(ExpeditionStep.Craft, "Amplía la ciudad y el muelle", "Visita Astillero Bruma: dinero y minerales construyen el muelle, dos zonas de pesca automática y una base con enlace a la ciudad y descensor.", "", new Vector3(13, 4, -34));
             if (Complete)
-                return new ExpeditionObjective(ExpeditionStep.Complete, "Explora la fosa profunda", "Equipo abisal fabricado. Explora hasta 650 m, pesca y recoge cristal del fondo. Vigila presión y reserva de regreso.", "", Vector3.zero);
+                return new ExpeditionObjective(ExpeditionStep.Complete, "Explora la fosa profunda", "Equipo abisal fabricado. Explora hasta 1100 m, pesca y recoge cristal del fondo. Vigila presión y reserva de regreso.", "", Vector3.zero);
             bool hasPick = Economy.Has(GearKind.MiningPick);
             var recipe = Config.recipes.First(r => !r.craftsTool && r.upgrade == Config.zones[CraftedUpgrades]);
             int price = hasPick ? recipe.price : MiningPickPrice;

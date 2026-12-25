@@ -47,7 +47,7 @@ namespace LaFosa.Editor
                 Check(session.DeveloperSession && session.DeveloperMode && session.Blocked, "Develop con copia protegida");
                 byte[] baseline = File.ReadAllBytes(path), backup = File.ReadAllBytes(path + ".bak");
                 session.DeveloperAddMoney(); session.DeveloperEquip(); session.DeveloperTravel(280);
-                Check(diver.SafeDepth == 650 && Mathf.Abs(diver.Depth - 280) < .01f, "Equipo y traslado de prueba");
+                Check(diver.SafeDepth == 1100 && Mathf.Abs(diver.Depth - 280) < .01f, "Equipo y traslado de prueba");
                 session.ToggleDeveloperAir(); session.ToggleDeveloperSpeed(); session.ToggleDeveloperPanel();
                 var vitals = typeof(DiverController).GetMethod("AdvanceVitals", flags);
                 vitals.Invoke(diver, new object[] { 1f, false });

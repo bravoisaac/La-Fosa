@@ -138,7 +138,7 @@ namespace LaFosa
             Text("DESCENSOR · requiere obra 5 y usar el terminal de la base. Máxima profundidad explorada: " + session.ExploredDepth.ToString("0") + " m", 185, 395, 1220, 45, 17, Muted);
             for (int i = 0; i < GameSession.DescentStops.Length; i++)
             {
-                float depth = GameSession.DescentStops[i]; float x = 185 + (i % 2) * 610, y = 460 + (i / 2) * 65;
+                float depth = GameSession.DescentStops[i]; float x = 185 + (i % 2) * 610, y = 450 + (i / 2) * 59;
                 string reason = session.TravelRequirement(depth); GUI.enabled = reason.Length == 0;
                 if (Button("BAJAR A " + depth + " m" + (reason.Length == 0 ? "" : " · " + reason), x, y, 590, 50)) session.Travel(depth);
                 GUI.enabled = true;

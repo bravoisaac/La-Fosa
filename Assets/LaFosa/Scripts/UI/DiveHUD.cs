@@ -26,6 +26,7 @@ namespace LaFosa
         }
         void DrawHud(float scale, Vector3 offset)
         {
+            if (session.Intro) { Intro(); return; }
             if (session.AtlasOpen) { DrawAtlas(); return; }
             var diver = session.Diver;
             Panel(30, 28, 270, 82);
@@ -33,9 +34,26 @@ namespace LaFosa
             Text("CALETA BRUMA   /   CHILE", 52, 78, 240, 22, 12, Mint);
             string zone = "COSTA DEL PACÍFICO";
             foreach (var entry in session.Config.zones) if (diver.Depth >= entry.startsAtDepth) zone = entry.displayName.ToUpperInvariant();
+            if(diver.Depth>=88) zone=AtlasNames[AtlasLayer(diver.Depth)].ToUpperInvariant();
             Panel(1260, 28, 310, 82);
             Text(zone, 1282, 40, 270, 28, 16, Mint);
-            Text(diver.Underwater ? "INMERSIÓN EN CURSO" : "SUPERFICIE · AIRE LIBRE", 1282, 76, 270, 20, 12, Muted);
+            string routeHint=diver.Underwater ? "INMERSIÓN EN CURSO" : "SUPERFICIE · AIRE LIBRE";
+            if(diver.Depth>=88)
+            {
+                bool up=diver.NeedsAirReturn || Input.GetKey(KeyCode.Space);
+                int section=AtlasLayer(diver.Depth)-1;
+                float turn=DeepTrenchProfile.CrossingStart(section);
+                bool inShaft=up ? diver.Depth>turn+22 : diver.Depth<turn-2;
+                int targetIndex=(up!=inShaft)?section:section+1;
+                float target=DeepTrenchProfile.Exits[targetIndex];
+                Vector3 pos=diver.View.transform.position;
+                Vector2 delta=new Vector2(target-pos.x,DeepTrenchProfile.Axis.y-pos.z);
+                string heading=Mathf.Abs(delta.x)>Mathf.Abs(delta.y)?(delta.x>0?"ESTE":"OESTE"):(delta.y>0?"NORTE":"SUR");
+                routeHint=diver.Depth>=1094 && !up ? "CORAZÓN DE LA FOSA" :
+                    delta.magnitude<6 ? (up?"SUBE · ESPACIO":"BAJA · C / CTRL") :
+                    (up?"ASCENSO":section==5?"CORAZÓN":"BAJADA")+"  /  "+heading+"  "+Mathf.RoundToInt(delta.magnitude)+" m";
+            }
+            Text(routeHint,1282,76,270,20,13,Muted);
             Text("N   ·   NE   ·   E   ·   SE   ·   S   ·   SO   ·   O   ·   NO", 550, 34, 500, 25, 12, Muted, TextAnchor.MiddleCenter);
             Text(Mathf.RoundToInt(diver.transform.eulerAngles.y).ToString("000") + "°", 740, 65, 120, 30, 21, Color.white, TextAnchor.MiddleCenter);
 
@@ -99,7 +117,7 @@ namespace LaFosa
                 {
                     Panel(460, 620, 680, 74);
                     Text(diver.Depth > diver.SafeDepth ? "PROFUNDIDAD EXCESIVA · AIRE ×" + diver.PressureOxygenMultiplier.ToString("0.#") : "OXÍGENO BAJO · RECUPERA AIRE", 480, 630, 640, 26, 20, Gold, TextAnchor.MiddleCenter);
-                    Text("Busca el conducto central · ESPACIO asciende · R te rescata", 480, 660, 640, 24, 15, Color.white, TextAnchor.MiddleCenter);
+                    Text("Sigue las balizas · ESPACIO asciende · R te rescata", 480, 660, 640, 24, 15, Color.white, TextAnchor.MiddleCenter);
                 }
                 if (diver.Target == null && diver.ObservedFish != null && diver.ObservedFish.Available)
                 {
@@ -125,37 +143,59 @@ namespace LaFosa
             if (session.SaveFailed && !session.Intro)
                 Text(session.SaveStatus, 410, 180, 780, 55, 16, Gold, TextAnchor.MiddleCenter);
             if (session.DeveloperSession) DeveloperBadge();
-            if (session.Intro) Intro();
-            else if (session.CargoOpen) Cargo();
+
+            if (session.CargoOpen) Cargo();
             else if (session.ShopOpen) Shop();
             else if (session.InventoryOpen) Inventory();
             else if (session.Paused) Pause();
             if (session.DeveloperPanelOpen) DeveloperPanel();
         }
+        internal RenderTexture harborView;
+        void LateUpdate()
+        {
+            if(session==null || !session.Intro || session.Diver==null || (harborView && harborView.IsCreated())) return;
+            if(!harborView) harborView=new RenderTexture(1600,900,24);
+            var obj=new GameObject("Panorámica de la caleta");
+            var cam=obj.AddComponent<Camera>();
+            cam.CopyFrom(session.Diver.View);
+            cam.enabled=false;
+            cam.targetTexture=harborView;
+            cam.aspect=16f/9;
+            cam.fieldOfView=48;
+            cam.transform.position=new Vector3(16,15,30);
+            cam.transform.LookAt(new Vector3(11,4,-16));
+            try { cam.Render(); }
+            finally { cam.targetTexture=null; Destroy(obj); }
+        }
         void Intro()
         {
-            DimWorld(new Color(.015f, .04f, .065f, .65f));
-            Panel(390, 165, 820, 650);
-            Text("UNA EXPEDICIÓN AL PACÍFICO", 450, 208, 700, 25, 14, Mint);
-            Text("Bajo la calma,\nun mundo por descubrir.", 450, 257, 700, 120, 42, Color.white);
-            Text("Explora una caleta chilena y desciende por una fosa ficticia. Pesca, extrae minerales y fabrica equipo para llegar al fondo de la fosa.", 450, 398, 685, 65, 20, Muted);
-            Text("01  Atrapa peces en la orilla y vende en la caleta.\n02  Compra un pico ($" + session.MiningPickPrice + ") y extrae cobre, hierro y cristal.\n03  Combina minerales y dinero en FABRICAR para mejorar tu equipo.", 450, 482, 690, 100, 18, Color.white);
-            if (confirmNewGame)
+            DimWorld(new Color(.016f,.058f,.081f));
+            if(harborView) GUI.DrawTexture(new Rect(0,0,1600,900),harborView);
+            RectColor(0,0,586,900,new Color(.012f,.061f,.086f,.96f));
+            RectColor(585,0,2,900,new Color(.34f,.8f,.72f,.6f));
+            Text("C A L E T A   B R U M A     /     C H I L E",66,91,480,34,16,Mint);
+            Text("LA FOSA",60,137,512,120,94,Color.white);
+            RectColor(68,274,65,4,Gold);
+            Text("1.100 metros hasta el Corazón",66,306,472,52,28,Gold);
+            Text("Empieza en la orilla. Atrapa peces con un clic y véndelos a Don Lucho.",66,380,445,88,21,Color.white);
+            Text("Compra un pico en La Veta por $" + session.MiningPickPrice + " y fabrica tu traje en Marea. Sigue las boyas rojas hasta la entrada.",66,474,451,110,18,Muted);
+            if(confirmNewGame)
             {
-                Text("Se reemplazará la partida guardada y su respaldo. ¿Empezar desde cero?", 450, 597, 690, 48, 18, Gold);
-                if (Button("SÍ, NUEVA PARTIDA", 450, 660, 330, 50)) { if (session.NewGame(true)) confirmNewGame = false; }
-                if (Button("CANCELAR", 810, 660, 330, 50)) confirmNewGame = false;
+                Text("Se reemplazarán la partida y su respaldo. ¿Empezar desde cero?",66,603,452,68,18,Gold);
+                if(Button("SÍ, EMPEZAR",66,688,216,56)) { if(session.NewGame(true)) confirmNewGame=false; }
+                if(Button("CANCELAR",296,688,216,56)) confirmNewGame=false;
             }
             else
             {
-                GUI.enabled = session.CanContinue;
-                if (Button("CONTINUAR", 450, 621, 330, 55)) session.ContinueGame();
-                GUI.enabled = true;
-                if (Button("NUEVA PARTIDA", 810, 621, 330, 55))
-                { if (session.HasSaveFiles) confirmNewGame = true; else session.NewGame(); }
+                if(session.CanContinue && Button("CONTINUAR",66,605,446,60)) session.ContinueGame();
+                if(Button("NUEVA PARTIDA",66,session.CanContinue?680:605,446,60))
+                { if(session.HasSaveFiles) confirmNewGame=true; else session.NewGame(); }
             }
-            Text(session.SaveStatus, 450, 736, 690, 60, 15, session.SaveFailed ? Gold : Muted);
+            Text(session.SaveStatus,66,770,450,85,15,session.SaveFailed?Gold:Muted);
+            Panel(1110,790,430,62);
+            Text("M   Atlas      /      TAB   Mochila      /      ESC   Pausa",1128,791,395,60,16,Color.white,TextAnchor.MiddleCenter);
         }
+
         void Inventory()
         {
             DimWorld(new Color(0, .025f, .045f, .75f));

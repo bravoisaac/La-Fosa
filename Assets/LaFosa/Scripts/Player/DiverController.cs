@@ -126,7 +126,7 @@ namespace LaFosa
             float shallowFog = Mathf.Clamp(Session.Config.shallowFogDensity, .01f, .2f);
             float deepFog = Mathf.Clamp(Session.Config.deepFogDensity, shallowFog, .2f);
             float coastalFog = Mathf.Clamp(Session.Config.coastalFogDensity, .01f, shallowFog);
-            RenderSettings.fogDensity = Underwater ? Mathf.Lerp(Mathf.Lerp(coastalFog, Mathf.Lerp(shallowFog, deepFog, t), trench), .023f + .006f*t, chamber) : .0035f;
+            RenderSettings.fogDensity = Underwater ? Mathf.Lerp(Mathf.Lerp(coastalFog, Mathf.Lerp(shallowFog, deepFog, t), trench), .0135f + .0035f*t, chamber) : .0035f;
             View.backgroundColor = Underwater ? water : new Color(.52f, .75f, .83f);
             RenderSettings.ambientLight = Underwater ? Color.Lerp(new Color(.32f, .52f, .49f), Color.Lerp(new Color(.26f, .44f, .43f), new Color(.34f, .46f, .55f), t), trench) : new Color(.7f, .77f, .78f);
         }

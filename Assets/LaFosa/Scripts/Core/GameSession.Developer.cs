@@ -98,7 +98,7 @@ namespace LaFosa
             if (!DeveloperMode) return;
             var extra = new[] { GearKind.Trident, GearKind.ReinforcedHarpoon, GearKind.Net, GearKind.Fins, GearKind.OxygenTank, GearKind.MiningPick, GearKind.UnderwaterCrossbow };
             Economy.Restore(Economy.Money, CaptureSave().gear.Concat(extra.Select(g => g.ToString())).Distinct().ToArray());
-            Diver.Upgrade(DeepTrenchProfile.BottomDepth, 1400);
+            Diver.Upgrade(DeepTrenchProfile.BottomDepth, 2200);
             Diver.ApplyOxygenTank(Config.shop.oxygenBonus);
             RefreshRoutes(); Notify("Equipo de prueba preparado; las recetas conservan su progreso.");
         }
@@ -106,7 +106,7 @@ namespace LaFosa
         {
             if (!DeveloperMode) return;
             float viewOffset = Diver.View.transform.position.y - Diver.transform.position.y;
-            var position = DeepTrenchProfile.Route(Mathf.Clamp(depth, 1, 620));
+            var position = DeepTrenchProfile.Route(Mathf.Clamp(depth, 1, 1080));
             Vector3 target = depth <= 0 ? Config.spawn : position + Vector3.up * (Config.waterLevel - viewOffset);
             Diver.LeaveVehicle(target);
             Physics.SyncTransforms();
