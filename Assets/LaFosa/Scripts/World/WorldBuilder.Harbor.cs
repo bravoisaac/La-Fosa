@@ -6,6 +6,7 @@ namespace LaFosa
     {
         void BuildHarbor()
         {
+            BuildBay();
             var navy=Mat("Azul del puerto",new Color(.035f,.17f,.22f));
             var sand=Mat("Piedra de playa",new Color(.85f,.76f,.53f));
             var pine=Mat("Ciprés costero",new Color(.11f,.36f,.24f));

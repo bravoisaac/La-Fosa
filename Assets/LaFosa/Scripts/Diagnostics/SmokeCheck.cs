@@ -119,6 +119,15 @@ namespace LaFosa
                 Check(!Physics.SphereCast(new Vector3(0,4.7f,-21),.32f,Vector3.forward,out _,10),"Salida de la plaza a la playa");
                 Check(!Physics.SphereCast(new Vector3(0,4.7f,-23),.32f,Vector3.back,out _,22),"Paso hasta la torre");
                 Check(!Physics.SphereCastAll(new Vector3(0,-1,76),.5f,Vector3.down,89,~0,QueryTriggerInteraction.Ignore).Any(h=>h.collider.GetComponentInParent<FishAgent>()==null),"Entrada de buceo despejada");
+                var channel=new[]{new Vector3(0,.7f,32),new Vector3(-34,.7f,32),new Vector3(-34,.7f,53),new Vector3(-18,.7f,67)};
+                for(int n=1;n<channel.Length;n++)
+                {
+                    Vector3 leg=channel[n]-channel[n-1];
+                    Check(!Physics.BoxCast(channel[n-1],new Vector3(1.5f,1.4f,2),leg.normalized,Quaternion.LookRotation(leg),leg.magnitude,~0,QueryTriggerInteraction.Ignore),"Ruta de la bahía "+n);
+                }
+                Check(atlasHud.BayChart().width==520,"Carta de navegación");
+                Check(!Physics.BoxCast(new Vector3(-34,.8f,33),new Vector3(1.5f,1.5f,2),Vector3.forward,Quaternion.identity,22,~0,QueryTriggerInteraction.Ignore),"Canal del arco navegable");
+                Check(!Physics.SphereCastAll(new Vector3(-22,-47,67),.55f,Vector3.forward,8,~0,QueryTriggerInteraction.Ignore).Any(h=>h.collider.GetComponentInParent<FishAgent>()==null),"Cubierta del velero accesible");
                 if (Array.IndexOf(args,"--port-preview")>=0)
                 {
                     diver.Upgrade(1100,2200);
@@ -187,9 +196,21 @@ namespace LaFosa
                         session.DiscoverSites();
                         Check(session.VisitedSite(i),"Registro de lugar "+i);
                     }
-                    Check(session.SiteCount==5 && session.CaptureSave().siteFlags==31,"Atlas completo en guardado");
+                    Check(session.SiteCount==5 && session.CaptureSave().siteFlags==31,"Cinco lugares profundos");
+                    for(int i=5;i<7;i++)
+                    {
+                        var p=TrenchSites.Point(i);
+                        Teleport(diver,p+(i==5?new Vector3(0,0,-14):new Vector3(6,1,-13)));
+                        diver.LookAt(p+Vector3.up*(i==5?5:1));
+                        yield return new WaitForSecondsRealtime(.28f);
+                        Capture(diver.View,"site-"+i+".png");
+                        Teleport(diver,p);
+                        session.DiscoverSites();
+                        Check(session.VisitedSite(i),"Descubrimiento costero "+i);
+                    }
+                    Check(session.SiteCount==7 && session.CaptureSave().siteFlags==127,"Atlas completo");
                     session.ReturnToMenu();
-                    Check(session.ContinueGame() && session.SiteCount==5,"Cinco lugares tras volver al menú y cargar");
+                    Check(session.ContinueGame() && session.SiteCount==7,"Siete lugares tras volver al menú y cargar");
                     File.WriteAllText(resultPath,failed?"FAILED":"CAPTURED");
                     Application.Quit(); yield break;
                 }

@@ -178,6 +178,8 @@ namespace LaFosa
                     basePoint=center+Vector3.Scale(radial,new Vector3(radius*1.48f,0,radius));
                     basePoint.y=WorldBuilder.FloorHeight(basePoint.x,basePoint.z)-.32f;
                     if(Mathf.Abs(basePoint.x)<10 || basePoint.y > -12) continue;
+                    var wreck=TrenchSites.Point(6);
+                    if(Mathf.Abs(basePoint.x-wreck.x)<6 && Mathf.Abs(basePoint.z-wreck.z)<10) continue;
                     up=Vector3.up;
                 }
                 else

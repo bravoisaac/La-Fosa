@@ -12,6 +12,7 @@ namespace LaFosa
         void OnDestroy()
         {
             if(harborView) { harborView.Release(); Destroy(harborView); }
+            if(bayChart) Destroy(bayChart);
             if (atlas) Destroy(atlas);
             if (markedAtlas) Destroy(markedAtlas);
         }
@@ -26,6 +27,7 @@ namespace LaFosa
         }
         internal void LoadAtlas()
         {
+            showBay=false;
             FocusLayer(-1);
             if (!atlas) atlas=ReadMap("AtlasFosa.png");
             if (!markedAtlas) markedAtlas=ReadMap("RutaFosa.png");
@@ -74,6 +76,7 @@ namespace LaFosa
 
         internal void FocusLayer(int layer)
         {
+            showBay=false;
             selectedLayer = layer;
             atlasZoom = layer < 0 ? 1 : 2.35f;
             atlasOffset = layer < 0 ? Vector2.zero : new Vector2(0,
@@ -86,6 +89,83 @@ namespace LaFosa
             atlasOffset += (anchor - AtlasView.center - atlasOffset) * (1 - next / atlasZoom);
             atlasZoom = next;
             selectedLayer = -1;
+        }
+
+        Texture2D bayChart;
+        bool showBay;
+        internal Texture2D BayChart()
+        {
+            if(bayChart) return bayChart;
+            const int w=520,h=410;
+            var pixels=new Color32[w*h];
+            for(int y=0;y<h;y++)
+            for(int x=0;x<w;x++)
+            {
+                float east=x*.4f-104,north=y*.4f-54;
+                float floor=WorldBuilder.FloorHeight(east,north);
+                float island=Vector2.Distance(new Vector2(east,north),new Vector2(-28,18));
+                float arch=Mathf.Abs(Mathf.Abs(east+34)-14);
+                bool cape=island<9 || (arch<8 && Mathf.Abs(north-43)<4) ||
+                    (east>26 && east<58 && Mathf.Abs(north-31)<8);
+                Color c=floor>=0 || cape?new Color(.69f,.63f,.44f):
+                    floor>=-9?new Color(.09f,.43f,.46f):
+                    floor>=-24?new Color(.065f,.31f,.39f):
+                    floor>=-52?new Color(.03f,.21f,.30f):new Color(.018f,.1f,.18f);
+                if(floor>1.5f || island<6) c=new Color(.29f,.46f,.36f);
+                if((x-10)%50==0 || (y-35)%50==0) c=Color.Lerp(c,Color.white,.09f);
+                pixels[x+y*w]=c;
+            }
+            bayChart=new Texture2D(w,h,TextureFormat.RGBA32,false);
+            bayChart.SetPixels32(pixels);bayChart.Apply(false,false);
+            return bayChart;
+        }
+        void DrawBay()
+        {
+            GUI.DrawTexture(new Rect(504,40,1040,820),BayChart());
+            void Pin(float x,float z,string name,Color color,bool left=false)
+            {
+                float px=1024+5*x, py=590-5*z;
+                RectColor(px-6,py-6,12,12,Ink);
+                RectColor(px-4,py-4,8,8,color);
+                float width=name.Length*9+24;
+                float tx=left?px-width-12:px+12;
+                RectColor(tx,py-14,width,28,Ink);
+                Text(name,tx,py-14,width,28,15,color,TextAnchor.MiddleCenter);
+            }
+            RectColor(531,63,296,65,Ink);
+            Text("BAHÍA DE CALETA BRUMA",546,70,270,26,18,Gold);
+            Text("Norte arriba   /   Cuadrícula de 20 m",546,97,270,21,13,Muted);
+            RectColor(1061,500,16,150,Gold);
+            for(int i=0;i<5;i++) RectColor(1020,536-i*45,8,8,new Color(1,.36f,.17f));
+            for(int i=0;i<10;i++)
+                RectColor(1022-17*i,433-i*.5f,5,5,Gold);
+            for(int i=0;i<8;i++) RectColor(852,429-i*14,5,5,Gold);
+            for(int i=0;i<7;i++) RectColor(852+i*13,325-i*12,5,5,Gold);
+            Pin(-28,18,"Faro",Color.white,true);
+            Pin(9,18,"Muelle",Color.white);
+            Pin(-13,-23,"Don Lucho",Color.white,true);
+            Pin(13,-25,"La Veta",Color.white);
+            Pin(-13,-39,"Marea",Color.white,true);
+            Pin(13,-39,"Astillero",Color.white);
+            Pin(0,76,"Entrada a la fosa",Mint);
+            for(int i=5;i<=6;i++)
+            {
+                var p=TrenchSites.Point(i);
+                string name=session.VisitedSite(i)?TrenchSites.Names[i]:i==5?"Paso de roca":"Naufragio";
+                Pin(p.x,p.z,name+(i==5?" · superficie":" · 47 m"),session.VisitedSite(i)?Mint:Gold,true);
+            }
+            var pos=session.Diver.View.transform.position;
+            float ux=1024+5*pos.x,uy=590-5*pos.z;
+            bool outside=ux<514||ux>1534||uy<50||uy>850;
+            ux=Mathf.Clamp(ux,514,1534);uy=Mathf.Clamp(uy,50,850);
+            RectColor(ux-9,uy-9,18,18,Ink);
+            RectColor(ux-6,uy-6,12,12,Color.white);
+            float yaw=session.Diver.transform.eulerAngles.y*Mathf.Deg2Rad;
+            if(!outside) for(int n=11;n<27;n+=3)
+                RectColor(ux+Mathf.Sin(yaw)*n-2,uy-Mathf.Cos(yaw)*n-2,4,4,Color.white);
+            RectColor(1260,765,260,72,Ink);
+            Text(outside?"Fuera de la carta":"Blanco   /   Tu posición",1274,774,230,22,15,Color.white);
+            Text("Dorado   /   Ruta opcional",1274,803,235,24,15,Gold);
         }
 
         void DrawAtlas()
@@ -102,7 +182,7 @@ namespace LaFosa
             Text($"Límite del equipo   {d.SafeDepth:0} m", 46, 131, 370, 27, 17, Muted);
             Text(d.NeedsAirReturn ? "Regresa a la superficie" : $"Consumo por presión   ×{d.PressureOxygenMultiplier:0.##}", 46, 158, 370, 28, 17, d.NeedsAirReturn ? Gold : Mint);
             if (Button("CENTRAR EN MI NIVEL", 46, 197, 370, 42)) FocusLayer(current);
-            Text($"LUGARES DESCUBIERTOS    {session.SiteCount} / 5", 46, 257, 370, 24, 14, Gold);
+            Text($"LUGARES DESCUBIERTOS    {session.SiteCount} / 7", 46, 257, 370, 24, 14, Gold);
             for (int i = 0; i < AtlasNames.Length; i++)
             {
                 float y = 290 + i * 53;
@@ -122,12 +202,19 @@ namespace LaFosa
                 Text(i == 0 ? "Superficie" : $"{LayerDepth(i):0}–{LayerDepth(i+1):0} m", 302, y, 104, 48, 15, Muted, TextAnchor.MiddleRight);
                 if (GUI.Button(row, GUIContent.none, GUIStyle.none)) FocusLayer(i);
             }
+            if(Button(showBay?"VOLVER AL ATLAS":"CARTA DE LA BAHÍA",46,774,370,32)) showBay=!showBay;
+            if (Button("VOLVER    [M / ESC]", 46, 812, 370, 44)) session.ToggleAtlas();
+            if(showBay)
+            {
+                Text("Sigue los puntos dorados desde las boyas hasta el arco. Para explorar el velero, lleva equipo para 52 m o más.",46,679,370,85,16,Muted);
+                DrawBay();
+                return;
+            }
             if (Button("-", 46, 681, 60, 42)) ZoomAtlas(.75f, AtlasView.center);
             if (Button($"VER TODO    {atlasZoom:0.0}×", 114, 681, 234, 42)) FocusLayer(-1);
             if (Button("+", 356, 681, 60, 42)) ZoomAtlas(1.333f, AtlasView.center);
             if (markedAtlas && Button(showRoute ? "OCULTAR RUTA" : "MOSTRAR RUTA",46,731,370,38)) showRoute=!showRoute;
-            Text("Rueda para ampliar · Arrastra para mover",46,774,370,30,15,Muted,TextAnchor.MiddleCenter);
-            if (Button("VOLVER    [M / ESC]", 46, 812, 370, 44)) session.ToggleAtlas();
+
             if (!atlas)
             {
                 Text("No se pudo cargar el atlas.", 730, 420, 600, 50, 24, Gold);

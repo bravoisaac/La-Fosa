@@ -91,7 +91,7 @@ namespace LaFosa
         }
         bool ValidateCity(SaveData data)
         {
-            if (data.siteFlags < 0 || data.siteFlags > 31 || data.infrastructureLevel < 0 || data.infrastructureLevel > Config.infrastructure.Length || !Finite(data.exploredDepth) || data.exploredDepth < 0 || data.exploredDepth > DeepTrenchProfile.BottomDepth) return false;
+            if (data.siteFlags < 0 || data.siteFlags >= (1 << TrenchSites.Names.Length) || data.infrastructureLevel < 0 || data.infrastructureLevel > Config.infrastructure.Length || !Finite(data.exploredDepth) || data.exploredDepth < 0 || data.exploredDepth > DeepTrenchProfile.BottomDepth) return false;
             // Absent optional fields are older v1/v2 saves with no city progress.
             if (data.automaticFish == null && data.fishingProgress == null) return data.infrastructureLevel == 0;
             if (data.automaticFish == null || data.fishingProgress == null || data.automaticFish.Length != 2 || data.fishingProgress.Length != 2) return false;

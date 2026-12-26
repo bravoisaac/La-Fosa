@@ -4,10 +4,13 @@ namespace LaFosa
 {
     public static class TrenchSites
     {
-        public static readonly string[] Names = { "Jardín de las perlas", "Campana de marea", "Árbol de cristal", "Reloj de las corrientes", "Costillas del titán" };
+        public static readonly string[] Names = { "Jardín de las perlas", "Campana de marea", "Árbol de cristal", "Reloj de las corrientes", "Costillas del titán", "Arco del Faro", "Velero Aurora" };
+        public const int DeepSites = 5;
         static readonly float[] Offsets = { -27, 36, -39, 38, -43 };
         public static Vector3 Point(int i)
         {
+            if (i==5) return new Vector3(-34,0,43);
+            if (i==6) return new Vector3(-22,-47,75);
             float depth = DeepTrenchProfile.Bridges[i];
             Vector2 c = DeepTrenchProfile.Center(depth);
             return new Vector3(c.x + Offsets[i], -depth, c.y);
@@ -30,13 +33,13 @@ namespace LaFosa
         }
         internal void DiscoverSites()
         {
-            if (Blocked || Diver.Depth < 110) return;
+            if (Blocked) return;
             for (int i=0;i<TrenchSites.Names.Length;i++)
             {
                 if (VisitedSite(i) || (Diver.View.transform.position - TrenchSites.Point(i)).sqrMagnitude > 36) continue;
                 SiteFlags |= 1 << i;
                 MarkSaveDirty();
-                Notify("Atlas   " + SiteCount + "/5   ·   " + TrenchSites.Names[i] + (SiteCount==5 ? "   ·   ¡Colección completa!" : ""));
+                Notify("Atlas   " + SiteCount + "/7   ·   " + TrenchSites.Names[i] + (SiteCount==TrenchSites.Names.Length ? "   ·   ¡Colección completa!" : ""));
             }
         }
     }
@@ -52,7 +55,7 @@ namespace LaFosa
             rose.SetColor("_EmissionColor",new Color(1.55f,.12f,.48f));
             var pearl = Mat("Nácar",new Color(.53f,.95f,1),true);
             pearl.SetColor("_EmissionColor",new Color(.28f,.83f,1));
-            for(int i=0;i<TrenchSites.Names.Length;i++)
+            for(int i=0;i<TrenchSites.DeepSites;i++)
             {
                 var site=new GameObject(TrenchSites.Names[i]).transform;
                 site.SetParent(root,false);
